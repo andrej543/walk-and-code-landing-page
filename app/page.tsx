@@ -1,0 +1,124 @@
+import { WaitlistForm } from "@/components/waitlist-form"
+import { Mic, Terminal, Footprints } from "lucide-react"
+import { Button } from "@/components/ui/button"
+
+export default function Home() {
+  return (
+    <div className="min-h-screen flex flex-col relative">
+      <div className="stars" />
+
+      {/* Header */}
+      <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/60 backdrop-blur-md">
+        <div className="mx-auto max-w-5xl px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-foreground">
+              <Footprints className="w-4 h-4 text-background" />
+            </div>
+            <span className="font-semibold tracking-tight">Walk & Code</span>
+          </div>
+          <a href="#waitlist">
+            <Button size="sm">Join Waitlist</Button>
+          </a>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <main className="flex-1 flex flex-col items-center justify-center px-6 pt-24 pb-12">
+        <div className="max-w-3xl mx-auto text-center space-y-8">
+          {/* Badge */}
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-secondary/50 text-sm text-muted-foreground">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            Coming soon
+          </div>
+
+          {/* Headline */}
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-balance">
+            Code with your voice.
+            <br />
+            <span className="text-muted-foreground">Anywhere.</span>
+          </h1>
+
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto text-pretty leading-relaxed">
+            Control Cursor, Claude Code, Antigravity, or Codex through natural conversation. Perfect for when you're
+            walking, driving, cooking, or can't type or look at screens due to disability.
+          </p>
+
+          {/* Feature Pills */}
+          <div className="flex flex-wrap justify-center gap-3 pt-4">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/50 border border-border text-sm">
+              <Mic className="w-4 h-4 text-muted-foreground" />
+              <span>Natural voice control</span>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/50 border border-border text-sm">
+              <Terminal className="w-4 h-4 text-muted-foreground" />
+              <span>Works with your IDE</span>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/50 border border-border text-sm">
+              <Footprints className="w-4 h-4 text-muted-foreground" />
+              <span>Code on the go</span>
+            </div>
+          </div>
+
+          <div className="pt-4">
+            <a href="#waitlist">
+              <Button size="lg" className="px-8">
+                Join Waitlist
+              </Button>
+            </a>
+          </div>
+        </div>
+
+        {/* How it works */}
+        <section id="how-it-works" className="mt-24 max-w-4xl mx-auto w-full">
+          <h2 className="text-center text-sm font-medium text-muted-foreground uppercase tracking-wider mb-12">
+            How it works
+          </h2>
+          <div className="grid md:grid-cols-3 gap-6">
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center mb-4 text-foreground font-mono text-sm">
+                01
+              </div>
+              <h3 className="font-semibold mb-2">Start walking</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Put on your headphones and start your walk, run, or just step away from your desk.
+              </p>
+            </div>
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center mb-4 text-foreground font-mono text-sm">
+                02
+              </div>
+              <h3 className="font-semibold mb-2">Talk to your IDE</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Have a natural conversation about what you want to build. Like talking to a human engineer.
+              </p>
+            </div>
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center mb-4 text-foreground font-mono text-sm">
+                03
+              </div>
+              <h3 className="font-semibold mb-2">Review & ship</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Come back to see your changes ready to review. Approve, iterate, and ship.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Waitlist Form */}
+        <section id="waitlist" className="mt-24 max-w-md mx-auto w-full">
+          <WaitlistForm />
+        </section>
+      </main>
+
+      <footer className="border-t border-border py-8 px-6">
+        <div className="max-w-5xl mx-auto text-center text-sm text-muted-foreground space-y-2">
+          <p>Made with 🤍 in San Francisco</p>
+          <p>© Spenat Labs Inc. All Rights Reserved.</p>
+        </div>
+      </footer>
+    </div>
+  )
+}
