@@ -16,9 +16,14 @@ export default function Home() {
             </div>
             <span className="font-semibold tracking-tight">Walk & Code</span>
           </div>
-          <a href="#waitlist">
-            <Button size="sm">Join Waitlist</Button>
-          </a>
+          <div className="flex items-center gap-3">
+            <a href="/onboarding/password">
+              <Button size="sm" variant="outline">Private Beta Access</Button>
+            </a>
+            <a href="#waitlist">
+              <Button size="sm">Join Waitlist</Button>
+            </a>
+          </div>
         </div>
       </header>
 
