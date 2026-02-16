@@ -1,107 +1,61 @@
 import { create } from 'zustand'
 
-export interface Repo {
-  id: string
-  name: string
-  owner: string
-  private: boolean
-  description?: string
-  createdByWalkandcode: boolean
-}
-
-export interface EnvVar {
-  key: string
-  valueMasked?: string
-  valueEncryptedPlaceholder?: string
+export interface OnboardingSecrets {
+  cursor_api_key: string
+  github_token: string
+  aws_access_key_id: string
+  aws_secret_access_key: string
+  aws_default_region: string
 }
 
 export interface OnboardingState {
-  user: {
-    id: string
+  // Account details
+  account: {
+    name: string
     email: string
-    name?: string
+    password: string
+    phone_number: string
+    subdomain: string
   }
-  auth: {
-    provider: 'github' | 'google' | 'email' | null
-    isAuthenticated: boolean
-  }
-  github: {
-    apiKeyMasked: string | null
-    isConnected: boolean
-  }
-  cursor: {
-    apiKeyMasked: string | null
-    isConnected: boolean
-  }
-  repo: {
-    selectedRepoId: string | null
-    selectedRepoName: string | null
-    owner: string | null
-    createdByWalkandcode: boolean
-  }
-  envVars: EnvVar[]
-  billing: {
-    waiverApplied: boolean
-    waiverCode?: string
-    paymentMethodAdded: boolean
-  }
-  
+
+  // Secrets (collected across steps)
+  secrets: OnboardingSecrets
+
   // Actions
-  setUser: (user: Partial<OnboardingState['user']>) => void
-  setAuth: (auth: Partial<OnboardingState['auth']>) => void
-  setGithub: (github: Partial<OnboardingState['github']>) => void
-  setCursor: (cursor: Partial<OnboardingState['cursor']>) => void
-  setRepo: (repo: Partial<OnboardingState['repo']>) => void
-  addEnvVar: (envVar: EnvVar) => void
-  removeEnvVar: (key: string) => void
-  setBilling: (billing: Partial<OnboardingState['billing']>) => void
+  setAccount: (account: Partial<OnboardingState['account']>) => void
+  setSecrets: (secrets: Partial<OnboardingSecrets>) => void
   reset: () => void
 }
 
-export const useOnboardingStore = create<OnboardingState>((set) => ({
-  user: {
-    id: '',
-    email: '',
-  },
-  auth: {
-    provider: null,
-    isAuthenticated: false,
-  },
-  github: {
-    apiKeyMasked: null,
-    isConnected: false,
-  },
-  cursor: {
-    apiKeyMasked: null,
-    isConnected: false,
-  },
-  repo: {
-    selectedRepoId: null,
-    selectedRepoName: null,
-    owner: null,
-    createdByWalkandcode: false,
-  },
-  envVars: [],
-  billing: {
-    waiverApplied: false,
-    paymentMethodAdded: false,
-  },
+const initialAccount = {
+  name: '',
+  email: '',
+  password: '',
+  phone_number: '',
+  subdomain: '',
+}
 
-  setUser: (user) => set((state) => ({ user: { ...state.user, ...user } })),
-  setAuth: (auth) => set((state) => ({ auth: { ...state.auth, ...auth } })),
-  setGithub: (github) => set((state) => ({ github: { ...state.github, ...github } })),
-  setCursor: (cursor) => set((state) => ({ cursor: { ...state.cursor, ...cursor } })),
-  setRepo: (repo) => set((state) => ({ repo: { ...state.repo, ...repo } })),
-  addEnvVar: (envVar) => set((state) => ({ envVars: [...state.envVars, envVar] })),
-  removeEnvVar: (key) => set((state) => ({ envVars: state.envVars.filter((v) => v.key !== key) })),
-  setBilling: (billing) => set((state) => ({ billing: { ...state.billing, ...billing } })),
-  reset: () => set({
-    user: { id: '', email: '' },
-    auth: { provider: null, isAuthenticated: false },
-    github: { apiKeyMasked: null, isConnected: false },
-    cursor: { apiKeyMasked: null, isConnected: false },
-    repo: { selectedRepoId: null, selectedRepoName: null, owner: null, createdByWalkandcode: false },
-    envVars: [],
-    billing: { waiverApplied: false, paymentMethodAdded: false },
-  }),
+const initialSecrets: OnboardingSecrets = {
+  cursor_api_key: '',
+  github_token: '',
+  aws_access_key_id: '',
+  aws_secret_access_key: '',
+  aws_default_region: '',
+}
+
+export const useOnboardingStore = create<OnboardingState>((set) => ({
+  account: { ...initialAccount },
+  secrets: { ...initialSecrets },
+
+  setAccount: (account) =>
+    set((state) => ({ account: { ...state.account, ...account } })),
+
+  setSecrets: (secrets) =>
+    set((state) => ({ secrets: { ...state.secrets, ...secrets } })),
+
+  reset: () =>
+    set({
+      account: { ...initialAccount },
+      secrets: { ...initialSecrets },
+    }),
 }))

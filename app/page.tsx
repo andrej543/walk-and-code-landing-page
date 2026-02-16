@@ -17,6 +17,9 @@ export default function Home() {
             <span className="font-semibold tracking-tight">Walk & Code</span>
           </div>
           <div className="flex items-center gap-3">
+            <a href="/login">
+              <Button size="sm" variant="ghost">Login</Button>
+            </a>
             <a href="/onboarding/password">
               <Button size="sm" variant="outline">Private Beta Access</Button>
             </a>
