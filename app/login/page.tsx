@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -13,12 +14,14 @@ import {
   resetPassword,
   ApiRequestError,
 } from '@/lib/api'
+import { getCookie, isValidRedirectUrl } from '@/lib/cookies'
 import Link from 'next/link'
 
 type View = 'login' | 'forgot' | 'reset' | 'reset-success'
 
 export default function LoginPage() {
   const { setTokens } = useAuthStore()
+  const searchParams = useSearchParams()
 
   const [view, setView] = useState<View>('login')
   const [email, setEmail] = useState('')
@@ -30,6 +33,26 @@ export default function LoginPage() {
   // Forgot / reset password state
   const [resetCode, setResetCode] = useState('')
   const [newPassword, setNewPassword] = useState('')
+
+  // Auto-redirect if user already has a valid access token cookie
+  useEffect(() => {
+    const existingToken = getCookie('wc_access_token')
+    if (existingToken) {
+      const redirectUrl = searchParams.get('redirect')
+      if (redirectUrl && isValidRedirectUrl(redirectUrl)) {
+        window.location.href = redirectUrl
+      }
+    }
+  }, [searchParams])
+
+  /** Resolve where to send the user after successful login. */
+  function getPostLoginRedirect(profileSubdomain: string): string {
+    const redirectUrl = searchParams.get('redirect')
+    if (redirectUrl && isValidRedirectUrl(redirectUrl)) {
+      return redirectUrl
+    }
+    return `https://${profileSubdomain}.walkandcode.com`
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -51,8 +74,8 @@ export default function LoginPage() {
         user_sub: profile.sub,
       })
 
-      // Redirect to the user's machine
-      window.location.href = `https://${profile.subdomain}.walkandcode.com`
+      // Redirect to the requested URL or the user's machine
+      window.location.href = getPostLoginRedirect(profile.subdomain)
     } catch (err) {
       if (err instanceof ApiRequestError) {
         setError(err.message)

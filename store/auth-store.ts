@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { setAuthCookies, clearAuthCookies } from '@/lib/cookies'
 
 export interface AuthState {
   id_token: string | null
@@ -33,7 +34,9 @@ export const useAuthStore = create<AuthState>()(
       subdomain: null,
       user_sub: null,
 
-      setTokens: ({ id_token, access_token, refresh_token, expires_in, subdomain, user_sub }) =>
+      setTokens: ({ id_token, access_token, refresh_token, expires_in, subdomain, user_sub }) => {
+        setAuthCookies({ access_token, id_token, refresh_token })
+
         set((state) => ({
           id_token,
           access_token,
@@ -41,9 +44,12 @@ export const useAuthStore = create<AuthState>()(
           expires_at: Date.now() + expires_in * 1000,
           subdomain: subdomain ?? state.subdomain,
           user_sub: user_sub ?? state.user_sub,
-        })),
+        }))
+      },
 
-      clearTokens: () =>
+      clearTokens: () => {
+        clearAuthCookies()
+
         set({
           id_token: null,
           access_token: null,
@@ -51,7 +57,8 @@ export const useAuthStore = create<AuthState>()(
           expires_at: null,
           subdomain: null,
           user_sub: null,
-        }),
+        })
+      },
 
       isAuthenticated: () => {
         const { id_token, expires_at } = get()
