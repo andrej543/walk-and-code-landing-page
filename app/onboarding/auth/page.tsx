@@ -1,14 +1,17 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { AlertCircle, Eye, EyeOff } from "lucide-react"
+import { AlertCircle, CheckCircle2, Loader2, Eye, EyeOff } from "lucide-react"
 import { useOnboardingStore } from '@/store/onboarding-store'
 
 const SUBDOMAIN_REGEX = /^[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]$/
+const CHECK_SUBDOMAIN_URL = 'https://t6mck18z5h.execute-api.us-east-2.amazonaws.com/prod/auth/check-subdomain'
+
+type SubdomainStatus = 'idle' | 'checking' | 'available' | 'taken' | 'error'
 const PHONE_REGEX = /^\+[1-9]\d{1,14}$/
 
 function validatePassword(pw: string): string | null {
@@ -31,6 +34,46 @@ export default function AuthPage() {
   const [subdomain, setSubdomain] = useState(account.subdomain)
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [subdomainStatus, setSubdomainStatus] = useState<SubdomainStatus>('idle')
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
+
+  const checkSubdomainAvailability = useCallback(async (value: string) => {
+    if (abortRef.current) abortRef.current.abort()
+
+    if (!value || !SUBDOMAIN_REGEX.test(value)) {
+      setSubdomainStatus('idle')
+      return
+    }
+
+    setSubdomainStatus('checking')
+    const controller = new AbortController()
+    abortRef.current = controller
+
+    try {
+      const res = await fetch(CHECK_SUBDOMAIN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subdomain: value }),
+        signal: controller.signal,
+      })
+      const data = await res.json()
+      if (!controller.signal.aborted) {
+        setSubdomainStatus(data.available ? 'available' : 'taken')
+      }
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        setSubdomainStatus('error')
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current)
+      if (abortRef.current) abortRef.current.abort()
+    }
+  }, [])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -46,6 +89,10 @@ export default function AuthPage() {
       newErrors.subdomain = 'Subdomain is required'
     } else if (!SUBDOMAIN_REGEX.test(subdomain)) {
       newErrors.subdomain = '3-30 chars, lowercase letters, numbers, and hyphens only'
+    } else if (subdomainStatus === 'taken') {
+      newErrors.subdomain = 'This subdomain is already taken'
+    } else if (subdomainStatus === 'checking') {
+      newErrors.subdomain = 'Please wait while we check availability'
     }
 
     setErrors(newErrors)
@@ -156,8 +203,12 @@ export default function AuthPage() {
               placeholder="my-workspace"
               value={subdomain}
               onChange={(e) => {
-                setSubdomain(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))
+                const val = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')
+                setSubdomain(val)
                 setErrors((p) => ({ ...p, subdomain: '' }))
+                setSubdomainStatus('idle')
+                if (debounceRef.current) clearTimeout(debounceRef.current)
+                debounceRef.current = setTimeout(() => checkSubdomainAvailability(val), 500)
               }}
               className="flex-1"
             />
@@ -168,7 +219,27 @@ export default function AuthPage() {
               <AlertCircle className="w-3 h-3" /> {errors.subdomain}
             </p>
           )}
-          {subdomain && !errors.subdomain && (
+          {!errors.subdomain && subdomainStatus === 'checking' && (
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <Loader2 className="w-3 h-3 animate-spin" /> Checking availability…
+            </p>
+          )}
+          {!errors.subdomain && subdomainStatus === 'available' && (
+            <p className="text-xs text-green-500 flex items-center gap-1">
+              <CheckCircle2 className="w-3 h-3" /> Name available
+            </p>
+          )}
+          {!errors.subdomain && subdomainStatus === 'taken' && (
+            <p className="text-xs text-red-500 flex items-center gap-1">
+              <AlertCircle className="w-3 h-3" /> Name taken
+            </p>
+          )}
+          {!errors.subdomain && subdomainStatus === 'error' && (
+            <p className="text-xs text-amber-500 flex items-center gap-1">
+              <AlertCircle className="w-3 h-3" /> Could not check availability
+            </p>
+          )}
+          {subdomain && !errors.subdomain && subdomainStatus !== 'taken' && (
             <p className="text-xs text-muted-foreground">
               Your machine will be at <span className="font-mono">{subdomain}.walkandcode.com</span>
             </p>
