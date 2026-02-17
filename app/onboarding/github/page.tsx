@@ -26,11 +26,16 @@ export default function GithubPage() {
     router.push('/onboarding/cursor')
   }
 
+  const handleSkip = () => {
+    setSecrets({ github_token: '' })
+    router.push('/onboarding/cursor')
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold">Connect GitHub</h1>
-        <p className="text-muted-foreground">We need this to create and update repositories on your machine.</p>
+        <p className="text-muted-foreground">We use this to create and update repositories on your machine. You can add this later if you prefer.</p>
       </div>
 
       <div className="space-y-4">
@@ -78,14 +83,18 @@ export default function GithubPage() {
         </div>
       </div>
 
-      <div className="pt-4">
+      <div className="pt-4 space-y-2">
         <Button
           className="w-full"
-          disabled={!token.trim()}
-          onClick={handleContinue}
+          onClick={token.trim() ? handleContinue : handleSkip}
         >
-          Continue
+          {token.trim() ? 'Continue' : 'Skip'}
         </Button>
+        {token.trim() && (
+          <Button variant="ghost" className="w-full text-muted-foreground" onClick={handleSkip}>
+            Skip instead
+          </Button>
+        )}
       </div>
     </div>
   )

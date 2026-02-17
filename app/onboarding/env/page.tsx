@@ -38,7 +38,9 @@ export default function EnvPage() {
     setVisible((prev) => ({ ...prev, [key]: !prev[key] }))
   }
 
+  const anyFilled = fields.some((f) => values[f.key]?.trim())
   const allFilled = fields.every((f) => values[f.key]?.trim())
+  const isPartial = anyFilled && !allFilled
 
   const handleContinue = () => {
     setSecrets({
@@ -49,12 +51,21 @@ export default function EnvPage() {
     router.push('/onboarding/verify')
   }
 
+  const handleSkip = () => {
+    setSecrets({
+      aws_access_key_id: '',
+      aws_secret_access_key: '',
+      aws_default_region: '',
+    })
+    router.push('/onboarding/verify')
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold">AWS credentials</h1>
         <p className="text-muted-foreground">
-          These are stored securely and used to power your machine.
+          These are stored securely and used to power your machine. You can add these later if you prefer.
         </p>
       </div>
 
@@ -94,10 +105,21 @@ export default function EnvPage() {
         ))}
       </div>
 
-      <div className="pt-4">
-        <Button className="w-full" disabled={!allFilled} onClick={handleContinue}>
-          Continue
+      {isPartial && (
+        <p className="text-xs text-yellow-600 dark:text-yellow-400">
+          Please fill in all AWS fields, or skip to continue without AWS credentials.
+        </p>
+      )}
+
+      <div className="pt-4 space-y-2">
+        <Button className="w-full" disabled={isPartial} onClick={allFilled ? handleContinue : handleSkip}>
+          {allFilled ? 'Continue' : 'Skip'}
         </Button>
+        {allFilled && (
+          <Button variant="ghost" className="w-full text-muted-foreground" onClick={handleSkip}>
+            Skip instead
+          </Button>
+        )}
       </div>
     </div>
   )

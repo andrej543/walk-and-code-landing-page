@@ -29,14 +29,15 @@ export default function VerifyPage() {
     const doSignup = async () => {
       try {
         const secretsPayload: Record<string, string> = {
-          cursor_api_key: secrets.cursor_api_key,
-          github_token: secrets.github_token,
-          aws_access_key_id: secrets.aws_access_key_id,
-          aws_secret_access_key: secrets.aws_secret_access_key,
-          aws_default_region: secrets.aws_default_region,
           phone_number: account.phone_number.replace('+', ''),
           email: account.email,
         }
+
+        if (secrets.cursor_api_key) secretsPayload.cursor_api_key = secrets.cursor_api_key
+        if (secrets.github_token) secretsPayload.github_token = secrets.github_token
+        if (secrets.aws_access_key_id) secretsPayload.aws_access_key_id = secrets.aws_access_key_id
+        if (secrets.aws_secret_access_key) secretsPayload.aws_secret_access_key = secrets.aws_secret_access_key
+        if (secrets.aws_default_region) secretsPayload.aws_default_region = secrets.aws_default_region
 
         const res = await signup({
           name: account.name,
