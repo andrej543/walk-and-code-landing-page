@@ -16,7 +16,6 @@ export default function ProvisioningPage() {
   const [error, setError] = useState<string | null>(null)
   const [frontendUrl, setFrontendUrl] = useState<string | null>(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const poll = useCallback(async () => {
     // Only poll if we are in 'polling' state
@@ -37,21 +36,35 @@ export default function ProvisioningPage() {
       if (data.health === 'healthy') {
         setFrontendUrl(data.frontend_url)
         setStatus('dns-wait')
-        
-        // Stop polling
+
+        // Stop instance status polling
         if (intervalRef.current) {
           clearInterval(intervalRef.current)
           intervalRef.current = null
         }
-        
-        // Start DNS wait timer
-        timerRef.current = setTimeout(() => {
-          setStatus('healthy')
-          // Auto-redirect after a short delay
-          setTimeout(() => {
-            window.location.href = data.frontend_url
-          }, 2000)
-        }, 60000) // 60 second DNS wait
+
+        // Start polling the frontend URL directly to check DNS readiness
+        intervalRef.current = setInterval(async () => {
+          try {
+            await fetch(data.frontend_url, {
+              method: 'HEAD',
+              mode: 'no-cors'
+            })
+            // If fetch succeeds (network error not thrown), DNS is ready
+            setStatus('healthy')
+            if (intervalRef.current) {
+              clearInterval(intervalRef.current)
+              intervalRef.current = null
+            }
+            // Auto-redirect after a short delay
+            setTimeout(() => {
+              window.location.href = data.frontend_url
+            }, 2000)
+          } catch {
+            // DNS not ready yet, keep polling
+            console.log('DNS not ready yet, retrying...')
+          }
+        }, 10_000)
       }
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 404) {
@@ -74,7 +87,6 @@ export default function ProvisioningPage() {
     }
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current)
-      if (timerRef.current) clearTimeout(timerRef.current)
     }
   }, [poll, status])
 
