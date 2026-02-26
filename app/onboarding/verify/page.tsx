@@ -12,7 +12,7 @@ import { signup, confirm, signin, ApiRequestError } from '@/lib/api'
 
 export default function VerifyPage() {
   const router = useRouter()
-  const { account, secrets, reset: resetOnboarding } = useOnboardingStore()
+  const { account, reset: resetOnboarding } = useOnboardingStore()
   const { setTokens } = useAuthStore()
 
   const [phase, setPhase] = useState<'signing-up' | 'verify' | 'confirming'>('signing-up')
@@ -32,12 +32,6 @@ export default function VerifyPage() {
           phone_number: account.phone_number.replace('+', ''),
           email: account.email,
         }
-
-        if (secrets.cursor_api_key) secretsPayload.cursor_api_key = secrets.cursor_api_key
-        if (secrets.github_token) secretsPayload.github_token = secrets.github_token
-        if (secrets.aws_access_key_id) secretsPayload.aws_access_key_id = secrets.aws_access_key_id
-        if (secrets.aws_secret_access_key) secretsPayload.aws_secret_access_key = secrets.aws_secret_access_key
-        if (secrets.aws_default_region) secretsPayload.aws_default_region = secrets.aws_default_region
 
         const res = await signup({
           name: account.name,
@@ -61,7 +55,7 @@ export default function VerifyPage() {
     }
 
     doSignup()
-  }, [account, secrets])
+  }, [account])
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault()

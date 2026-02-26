@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { useAuthStore } from '@/store/auth-store'
 import { getInstanceStatus, ApiRequestError } from '@/lib/api'
 
-type Status = 'polling' | 'healthy' | 'error'
+type Status = 'polling' | 'dns-wait' | 'healthy' | 'error'
 
 export default function ProvisioningPage() {
   const { getIdToken, subdomain } = useAuthStore()
@@ -16,8 +16,12 @@ export default function ProvisioningPage() {
   const [error, setError] = useState<string | null>(null)
   const [frontendUrl, setFrontendUrl] = useState<string | null>(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const poll = useCallback(async () => {
+    // Only poll if we are in 'polling' state
+    if (status !== 'polling') return
+
     const token = getIdToken()
     if (!token) {
       setError('Session expired. Please log in again.')
@@ -32,16 +36,22 @@ export default function ProvisioningPage() {
 
       if (data.health === 'healthy') {
         setFrontendUrl(data.frontend_url)
-        setStatus('healthy')
+        setStatus('dns-wait')
+        
         // Stop polling
         if (intervalRef.current) {
           clearInterval(intervalRef.current)
           intervalRef.current = null
         }
-        // Auto-redirect after a short delay
-        setTimeout(() => {
-          window.location.href = data.frontend_url
-        }, 2000)
+        
+        // Start DNS wait timer
+        timerRef.current = setTimeout(() => {
+          setStatus('healthy')
+          // Auto-redirect after a short delay
+          setTimeout(() => {
+            window.location.href = data.frontend_url
+          }, 2000)
+        }, 60000) // 60 second DNS wait
       }
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 404) {
@@ -53,20 +63,24 @@ export default function ProvisioningPage() {
         console.error('Polling error:', err)
       }
     }
-  }, [getIdToken])
+  }, [getIdToken, status])
 
   useEffect(() => {
-    // Initial poll
-    poll()
-    // Poll every 10 seconds
-    intervalRef.current = setInterval(poll, 10_000)
+    if (status === 'polling') {
+      // Initial poll
+      poll()
+      // Poll every 10 seconds
+      intervalRef.current = setInterval(poll, 10_000)
+    }
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current)
+      if (timerRef.current) clearTimeout(timerRef.current)
     }
-  }, [poll])
+  }, [poll, status])
 
   const statusMessage = () => {
     if (status === 'healthy') return 'Your machine is ready!'
+    if (status === 'dns-wait') return 'Connecting domain...'
     if (instanceState === 'pending') return 'Setting up your machine...'
     if (instanceState === 'running' && health === 'starting') return 'Starting services...'
     if (health === 'degraded') return 'Almost there...'
@@ -133,12 +147,17 @@ export default function ProvisioningPage() {
             />
             <ProgressStep
               label="Services starting"
-              done={health === 'healthy'}
+              done={health === 'healthy' || status === 'dns-wait'}
               active={instanceState === 'running' && health !== 'healthy'}
             />
             <ProgressStep
+              label="Connecting domain"
+              done={status === 'healthy'}
+              active={status === 'dns-wait'}
+            />
+            <ProgressStep
               label="Ready"
-              done={health === 'healthy'}
+              done={status === 'healthy'}
               active={false}
             />
           </div>

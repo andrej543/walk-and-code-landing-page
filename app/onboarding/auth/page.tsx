@@ -106,7 +106,7 @@ export default function AuthPage() {
       subdomain: subdomain.trim(),
     })
 
-    router.push('/onboarding/github')
+    router.push('/onboarding/verify')
   }
 
   return (
