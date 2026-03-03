@@ -1,4 +1,6 @@
 import { WaitlistForm } from "@/components/waitlist-form"
+import { LogoCarousel } from "@/components/logo-carousel"
+import { UnderTheHood } from "@/components/under-the-hood"
 import { Mic, Terminal, Footprints } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -19,6 +21,9 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <a href="/login">
               <Button size="sm" variant="ghost">Login</Button>
+            </a>
+            <a href="/pricing">
+              <Button size="sm" variant="ghost">Pricing</Button>
             </a>
             <a href="/onboarding/password">
               <Button size="sm" variant="outline">Private Beta Access</Button>
@@ -79,6 +84,8 @@ export default function Home() {
           </div>
         </div>
 
+        <LogoCarousel />
+
         {/* How it works */}
         <section id="how-it-works" className="mt-24 max-w-4xl mx-auto w-full">
           <h2 className="text-center text-sm font-medium text-muted-foreground uppercase tracking-wider mb-12">
@@ -114,6 +121,9 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {/* Under the Hood */}
+        <UnderTheHood />
 
         {/* Waitlist Form */}
         <section id="waitlist" className="mt-24 max-w-md mx-auto w-full">

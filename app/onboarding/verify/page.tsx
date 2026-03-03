@@ -12,7 +12,7 @@ import { signup, confirm, signin, ApiRequestError } from '@/lib/api'
 
 export default function VerifyPage() {
   const router = useRouter()
-  const { account, reset: resetOnboarding } = useOnboardingStore()
+  const { account, preferences, reset: resetOnboarding } = useOnboardingStore()
   const { setTokens } = useAuthStore()
 
   const [phase, setPhase] = useState<'signing-up' | 'verify' | 'confirming'>('signing-up')
@@ -31,6 +31,7 @@ export default function VerifyPage() {
         const secretsPayload: Record<string, string> = {
           phone_number: account.phone_number.replace('+', ''),
           email: account.email,
+          coding_agent: preferences.coding_agent || 'cursor',
         }
 
         const res = await signup({

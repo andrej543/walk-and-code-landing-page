@@ -12,7 +12,34 @@ const SUBDOMAIN_REGEX = /^[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]$/
 const CHECK_SUBDOMAIN_URL = 'https://t6mck18z5h.execute-api.us-east-2.amazonaws.com/prod/auth/check-subdomain'
 
 type SubdomainStatus = 'idle' | 'checking' | 'available' | 'taken' | 'error'
-const PHONE_REGEX = /^\+[1-9]\d{1,14}$/
+const E164_REGEX = /^\+[1-9]\d{1,14}$/
+
+function normalizePhoneNumber(raw: string): { e164: string | null; hint: string } {
+  const trimmed = raw.trim()
+  if (!trimmed) return { e164: null, hint: '' }
+
+  const hasPlus = trimmed.startsWith('+')
+  const digits = trimmed.replace(/\D/g, '')
+
+  if (hasPlus && digits.length >= 2 && digits.length <= 15) {
+    const candidate = `+${digits}`
+    if (E164_REGEX.test(candidate)) return { e164: candidate, hint: candidate }
+  }
+
+  if (digits.length === 10) {
+    return { e164: `+1${digits}`, hint: `+1${digits}` }
+  }
+
+  if (digits.length === 11 && digits.startsWith('1')) {
+    return { e164: `+${digits}`, hint: `+${digits}` }
+  }
+
+  if (digits.length >= 7 && digits.length <= 15 && !hasPlus) {
+    return { e164: null, hint: 'Include a country code, e.g. +1 for US' }
+  }
+
+  return { e164: null, hint: 'Could not parse phone number' }
+}
 
 function validatePassword(pw: string): string | null {
   if (pw.length < 8) return 'At least 8 characters'
@@ -81,7 +108,10 @@ export default function AuthPage() {
 
     if (!name.trim()) newErrors.name = 'Name is required'
     if (!email.trim()) newErrors.email = 'Email is required'
-    if (phone && !PHONE_REGEX.test(phone)) newErrors.phone = 'Use E.164 format (e.g. +15551234567)'
+    const phoneResult = normalizePhoneNumber(phone)
+    if (phone.trim() && !phoneResult.e164) {
+      newErrors.phone = phoneResult.hint || 'Invalid phone number'
+    }
 
     const pwError = validatePassword(password)
     if (pwError) newErrors.password = pwError
@@ -101,12 +131,12 @@ export default function AuthPage() {
     setAccount({
       name: name.trim(),
       email: email.trim().toLowerCase(),
-      phone_number: phone.trim(),
+      phone_number: phoneResult.e164 ?? '',
       password,
       subdomain: subdomain.trim(),
     })
 
-    router.push('/onboarding/verify')
+    router.push('/onboarding/agent')
   }
 
   return (
@@ -156,7 +186,7 @@ export default function AuthPage() {
           <Input
             id="phone"
             type="tel"
-            placeholder="+15551234567"
+            placeholder="(555) 123-4567"
             value={phone}
             onChange={(e) => { setPhone(e.target.value); setErrors((p) => ({ ...p, phone: '' })) }}
           />
@@ -165,6 +195,20 @@ export default function AuthPage() {
               <AlertCircle className="w-3 h-3" /> {errors.phone}
             </p>
           )}
+          {!errors.phone && phone.trim() && (() => {
+            const { e164, hint } = normalizePhoneNumber(phone)
+            if (e164) return (
+              <p className="text-xs text-green-500 flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3" /> {e164}
+              </p>
+            )
+            if (hint) return (
+              <p className="text-xs text-amber-500 flex items-center gap-1">
+                <AlertCircle className="w-3 h-3" /> {hint}
+              </p>
+            )
+            return null
+          })()}
         </div>
 
         {/* Password */}

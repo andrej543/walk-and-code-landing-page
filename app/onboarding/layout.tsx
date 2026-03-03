@@ -23,9 +23,8 @@ export default function OnboardingLayout({
   const steps = [
     '/onboarding/welcome',
     '/onboarding/auth',
-    '/onboarding/github',
-    '/onboarding/cursor',
-    '/onboarding/env',
+    '/onboarding/agent',
+    '/onboarding/permissions',
     '/onboarding/verify',
     '/onboarding/provisioning',
   ]
