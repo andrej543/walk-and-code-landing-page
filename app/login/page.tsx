@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label"
 import { Loader2, AlertCircle, Lock, Eye, EyeOff, CheckCircle2 } from "lucide-react"
 import { useAuthStore } from '@/store/auth-store'
 import {
+  getBillingStatus,
+  getInstanceStatus,
   signin,
   getUserProfile,
   ApiRequestError,
@@ -42,19 +44,24 @@ function LoginContent() {
   const redirectParam = searchParams.get('redirect')
 
   useEffect(() => {
-    const existingToken = getCookie('wc_access_token')
+    const existingToken = getCookie('wc_id_token')
     if (existingToken) {
       const redirectUrl = searchParams.get('redirect')
       if (redirectUrl && isValidRedirectUrl(redirectUrl)) {
         window.location.href = redirectUrl
+        return
       }
+      window.location.href = '/settings/billing'
     }
   }, [searchParams])
 
-  function getPostLoginRedirect(profileSubdomain: string): string {
+  function getPostLoginRedirect(profileSubdomain: string, frontendUrl?: string | null): string {
     const redirectUrl = searchParams.get('redirect')
     if (redirectUrl && isValidRedirectUrl(redirectUrl)) {
       return redirectUrl
+    }
+    if (frontendUrl) {
+      return frontendUrl
     }
     return `https://${profileSubdomain}.walkandcode.com`
   }
@@ -75,7 +82,10 @@ function LoginContent() {
     try {
       const res = await signin({ email: email.trim().toLowerCase(), password })
 
-      const profile = await getUserProfile(res.id_token)
+      const [profile, billing] = await Promise.all([
+        getUserProfile(res.id_token),
+        getBillingStatus(res.id_token),
+      ])
 
       setTokens({
         id_token: res.id_token,
@@ -86,7 +96,23 @@ function LoginContent() {
         user_sub: profile.sub,
       })
 
-      window.location.href = getPostLoginRedirect(profile.subdomain)
+      if (billing.billing_status !== 'active') {
+        window.location.href = '/settings/billing'
+        return
+      }
+
+      try {
+        const instance = await getInstanceStatus(res.id_token)
+
+        if (instance.health === 'healthy' && instance.frontend_url) {
+          window.location.href = getPostLoginRedirect(profile.subdomain, instance.frontend_url)
+          return
+        }
+      } catch {
+        // Fall back to the provisioning flow when the instance is not ready yet.
+      }
+
+      window.location.href = '/onboarding/provisioning'
     } catch (err) {
       if (err instanceof ApiRequestError) {
         setError(err.message)

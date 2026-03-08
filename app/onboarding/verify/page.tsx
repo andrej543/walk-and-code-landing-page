@@ -64,32 +64,36 @@ export default function VerifyPage() {
     setPhase('confirming')
 
     try {
-      // Confirm email
       const confirmRes = await confirm({
         email: account.email,
         code: code.trim(),
-      })
-
-      // Auto sign-in
-      const signinRes = await signin({
-        email: account.email,
         password: account.password,
       })
 
-      // Store tokens
+      const signinRes =
+        confirmRes.id_token && confirmRes.access_token && confirmRes.expires_in
+          ? {
+              id_token: confirmRes.id_token,
+              access_token: confirmRes.access_token,
+              refresh_token: confirmRes.refresh_token,
+              expires_in: confirmRes.expires_in,
+            }
+          : await signin({
+              email: account.email,
+              password: account.password,
+            })
+
       setTokens({
         id_token: signinRes.id_token,
         access_token: signinRes.access_token,
         refresh_token: signinRes.refresh_token,
         expires_in: signinRes.expires_in,
-        subdomain: account.subdomain,
-        user_sub: confirmRes.user_sub,
+        subdomain: confirmRes.subdomain || account.subdomain,
+        user_sub: confirmRes.user_sub || userSub || undefined,
       })
 
-      // Clean up onboarding data (contains password)
       resetOnboarding()
-
-      router.push('/onboarding/provisioning')
+      router.push('/onboarding/billing')
     } catch (err) {
       setPhase('verify')
       if (err instanceof ApiRequestError) {

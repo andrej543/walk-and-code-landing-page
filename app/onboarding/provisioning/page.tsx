@@ -4,24 +4,26 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { Loader2, CheckCircle2, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuthStore } from '@/store/auth-store'
-import { getInstanceStatus, ApiRequestError } from '@/lib/api'
+import { getBillingStatus, getInstanceStatus, ApiRequestError } from '@/lib/api'
+import { getCookie } from '@/lib/cookies'
 
-type Status = 'polling' | 'dns-wait' | 'healthy' | 'error'
+type Status = 'billing' | 'provisioning' | 'healthy' | 'error'
 
 export default function ProvisioningPage() {
   const { getIdToken, subdomain } = useAuthStore()
-  const [status, setStatus] = useState<Status>('polling')
-  const [instanceState, setInstanceState] = useState<string>('pending')
-  const [health, setHealth] = useState<string>('starting')
+  const [status, setStatus] = useState<Status>('billing')
+  const [instanceState, setInstanceState] = useState<string>('not_provisioned')
+  const [health, setHealth] = useState<string>('not_provisioned')
   const [error, setError] = useState<string | null>(null)
   const [frontendUrl, setFrontendUrl] = useState<string | null>(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  const poll = useCallback(async () => {
-    // Only poll if we are in 'polling' state
-    if (status !== 'polling') return
+  const getIdTokenFromClient = useCallback(() => {
+    return getIdToken() ?? getCookie('wc_id_token')
+  }, [getIdToken])
 
-    const token = getIdToken()
+  const poll = useCallback(async () => {
+    const token = getIdTokenFromClient()
     if (!token) {
       setError('Session expired. Please log in again.')
       setStatus('error')
@@ -29,62 +31,57 @@ export default function ProvisioningPage() {
     }
 
     try {
+      const billing = await getBillingStatus(token)
+
+      if (billing.billing_status !== 'active' && !billing.provisioning_requested_at) {
+        setStatus('billing')
+        setError(null)
+        return
+      }
+
+      setStatus('provisioning')
+      setError(null)
+
       const data = await getInstanceStatus(token)
       setInstanceState(data.state)
       setHealth(data.health)
 
-      if (data.health === 'healthy') {
+      if (data.health === 'healthy' && data.frontend_url) {
         setFrontendUrl(data.frontend_url)
-        setStatus('dns-wait')
+        setStatus('healthy')
 
-        // Stop instance status polling
         if (intervalRef.current) {
           clearInterval(intervalRef.current)
           intervalRef.current = null
         }
 
-        // Start polling the frontend URL directly to check DNS readiness
-        intervalRef.current = setInterval(async () => {
-          try {
-            await fetch(data.frontend_url, {
-              method: 'HEAD',
-              mode: 'no-cors'
-            })
-            // If fetch succeeds (network error not thrown), DNS is ready
-            setStatus('healthy')
-            if (intervalRef.current) {
-              clearInterval(intervalRef.current)
-              intervalRef.current = null
-            }
-            // Auto-redirect after a short delay
-            setTimeout(() => {
-              window.location.href = data.frontend_url
-            }, 2000)
-          } catch {
-            // DNS not ready yet, keep polling
-            console.log('DNS not ready yet, retrying...')
-          }
-        }, 10_000)
+        setTimeout(() => {
+          window.location.href = data.frontend_url as string
+        }, 1500)
       }
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 404) {
-        // Instance not found yet — keep polling
-        setInstanceState('pending')
-        setHealth('starting')
+        setStatus('provisioning')
+        setInstanceState('not_provisioned')
+        setHealth('not_provisioned')
       } else {
-        // Don't stop polling for transient errors
         console.error('Polling error:', err)
       }
     }
-  }, [getIdToken, status])
+  }, [getIdTokenFromClient])
 
   useEffect(() => {
-    if (status === 'polling') {
-      // Initial poll
-      poll()
-      // Poll every 10 seconds
-      intervalRef.current = setInterval(poll, 10_000)
+    if (status === 'healthy' || status === 'error') {
+      return
     }
+
+    void poll()
+
+    const delay = status === 'billing' ? 2_500 : 10_000
+    intervalRef.current = setInterval(() => {
+      void poll()
+    }, delay)
+
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current)
     }
@@ -92,7 +89,8 @@ export default function ProvisioningPage() {
 
   const statusMessage = () => {
     if (status === 'healthy') return 'Your machine is ready!'
-    if (status === 'dns-wait') return 'Connecting domain...'
+    if (status === 'billing') return 'Waiting for billing activation...'
+    if (instanceState === 'not_provisioned') return 'Provisioning has not started yet...'
     if (instanceState === 'pending') return 'Setting up your machine...'
     if (instanceState === 'running' && health === 'starting') return 'Starting services...'
     if (health === 'degraded') return 'Almost there...'
@@ -141,7 +139,9 @@ export default function ProvisioningPage() {
             <div className="space-y-2">
               <h1 className="text-2xl font-bold">{statusMessage()}</h1>
               <p className="text-muted-foreground">
-                This usually takes 2-3 minutes. Please don&apos;t close this page.
+                {status === 'billing'
+                  ? 'Stripe webhooks are still syncing your billing state. We will continue automatically.'
+                  : 'This usually takes 2-3 minutes. Please don&apos;t close this page.'}
               </p>
             </div>
           </div>
@@ -153,26 +153,32 @@ export default function ProvisioningPage() {
               done={true}
             />
             <ProgressStep
+              label="Billing active"
+              done={status !== 'billing'}
+              active={status === 'billing'}
+            />
+            <ProgressStep
               label="Machine provisioning"
-              done={instanceState === 'running'}
-              active={instanceState === 'pending'}
+              done={instanceState === 'running' || health === 'healthy'}
+              active={status === 'provisioning' && (instanceState === 'pending' || instanceState === 'not_provisioned')}
             />
             <ProgressStep
               label="Services starting"
-              done={health === 'healthy' || status === 'dns-wait'}
+              done={health === 'healthy'}
               active={instanceState === 'running' && health !== 'healthy'}
             />
             <ProgressStep
-              label="Connecting domain"
-              done={status === 'healthy'}
-              active={status === 'dns-wait'}
-            />
-            <ProgressStep
               label="Ready"
-              done={status === 'healthy'}
+              done={false}
               active={false}
             />
           </div>
+
+          {status === 'billing' && (
+            <Button variant="outline" onClick={() => window.location.href = '/settings/billing'}>
+              Manage billing
+            </Button>
+          )}
         </>
       )}
     </div>

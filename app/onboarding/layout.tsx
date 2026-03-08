@@ -33,9 +33,10 @@ export default function OnboardingLayout({
   const isPassword = pathname === '/onboarding/password'
   const isWelcome = pathname === '/onboarding/welcome'
   const isVerify = pathname === '/onboarding/verify'
+  const isBilling = pathname === '/onboarding/billing'
   const isProvisioning = pathname === '/onboarding/provisioning'
 
-  const showHeader = !isPassword && !isWelcome && !isVerify && !isProvisioning
+  const showHeader = !isPassword && !isWelcome && !isVerify && !isBilling && !isProvisioning
 
   return (
     <div className="min-h-screen bg-background flex flex-col">

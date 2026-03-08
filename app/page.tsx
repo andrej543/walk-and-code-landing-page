@@ -7,8 +7,6 @@ import { Button } from "@/components/ui/button"
 export default function Home() {
   return (
     <div className="min-h-screen flex flex-col relative">
-      <div className="stars" />
-
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/60 backdrop-blur-md">
         <div className="mx-auto max-w-5xl px-6 py-4 flex items-center justify-between">
@@ -16,7 +14,7 @@ export default function Home() {
             <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-foreground">
               <Footprints className="w-4 h-4 text-background" />
             </div>
-            <span className="font-semibold tracking-tight">Walk & Code</span>
+            <span className="font-serif font-bold tracking-tight text-xl">Walk & Code</span>
           </div>
           <div className="flex items-center gap-3">
             <a href="/login">
@@ -48,8 +46,8 @@ export default function Home() {
           </div>
 
           {/* Headline */}
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-balance">
-            Code with your voice.
+          <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-bold tracking-tight text-balance">
+            Code with <span className="italic text-accent-gold pr-2">your voice</span>.
             <br />
             <span className="text-muted-foreground">Anywhere.</span>
           </h1>

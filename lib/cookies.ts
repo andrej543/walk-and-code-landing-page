@@ -40,12 +40,12 @@ export function getAuthCookies() {
 }
 
 /**
- * Validates that a redirect URL is safe (only allows *.walkandcode.com).
+ * Validates that a redirect URL is safe (only allows walkandcode.com and subdomains).
  */
 export function isValidRedirectUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
-    return parsed.hostname.endsWith(".walkandcode.com");
+    return parsed.hostname === "walkandcode.com" || parsed.hostname.endsWith(".walkandcode.com");
   } catch {
     return false;
   }

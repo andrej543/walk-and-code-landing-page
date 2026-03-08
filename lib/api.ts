@@ -22,12 +22,18 @@ export interface SignupResponse {
 export interface ConfirmRequest {
   email: string
   code: string
+  password?: string
 }
 
 export interface ConfirmResponse {
   message: string
   user_sub: string
   subdomain: string
+  access_token?: string
+  id_token?: string
+  refresh_token?: string
+  expires_in?: number
+  token_type?: string
 }
 
 export interface SigninRequest {
@@ -79,14 +85,71 @@ export interface UserProfile {
 
 export interface InstanceStatus {
   user_sub: string
-  instance_id: string
-  state: 'pending' | 'running' | 'stopping' | 'stopped'
-  public_ip: string
-  subdomain: string
-  launch_time: string
-  frontend_url: string
-  backend_url: string
-  health: 'starting' | 'healthy' | 'degraded' | 'stopped' | 'unknown'
+  instance_id: string | null
+  state: 'not_provisioned' | 'pending' | 'running' | 'stopping' | 'stopped'
+  public_ip: string | null
+  subdomain: string | null
+  launch_time: string | null
+  frontend_url: string | null
+  backend_url: string | null
+  health: 'not_provisioned' | 'starting' | 'healthy' | 'degraded' | 'stopped' | 'unknown'
+  billing?: {
+    billing_status: BillingStatus
+  }
+  access_allowed?: boolean
+}
+
+export type BillingStatus =
+  | 'no_subscription'
+  | 'checkout_pending'
+  | 'active'
+  | 'grace_period'
+  | 'canceled'
+  | 'blocked'
+
+export interface BillingSnapshot {
+  user_sub: string
+  billing_status: BillingStatus
+  stripe_subscription_status: string | null
+  stripe_customer_id: string | null
+  subscription_id: string | null
+  price_id: string | null
+  cancel_at_period_end: boolean
+  current_period_end: number | null
+  grace_period_end: number | null
+  blocked_at: number | null
+  block_reason: string | null
+  checkout_session_id: string | null
+  checkout_session_expires_at: number | null
+  provisioning_requested_at: number | null
+  provisioned_at: number | null
+  last_event_id: string | null
+  last_event_type: string | null
+  last_event_created: number | null
+  updated_at: number | null
+  access_allowed: boolean
+  checkout_required: boolean
+  portal_available: boolean
+}
+
+export interface CheckoutRequest {
+  success_url: string
+  cancel_url: string
+}
+
+export interface CheckoutResponse {
+  checkout_url: string
+  checkout_session_id: string
+  customer_id: string
+  expires_at: number
+}
+
+export interface PortalRequest {
+  return_url: string
+}
+
+export interface PortalResponse {
+  portal_url: string
 }
 
 export interface ApiError {
@@ -187,5 +250,33 @@ export async function getUserProfile(idToken: string): Promise<UserProfile> {
 export async function getInstanceStatus(idToken: string): Promise<InstanceStatus> {
   return request<InstanceStatus>('/instance/me', {
     headers: authHeaders(idToken),
+  })
+}
+
+export async function getBillingStatus(idToken: string): Promise<BillingSnapshot> {
+  return request<BillingSnapshot>('/billing/me', {
+    headers: authHeaders(idToken),
+  })
+}
+
+export async function createBillingCheckout(
+  idToken: string,
+  body: CheckoutRequest
+): Promise<CheckoutResponse> {
+  return request<CheckoutResponse>('/billing/checkout', {
+    method: 'POST',
+    headers: authHeaders(idToken),
+    body: JSON.stringify(body),
+  })
+}
+
+export async function createBillingPortal(
+  idToken: string,
+  body: PortalRequest
+): Promise<PortalResponse> {
+  return request<PortalResponse>('/billing/portal', {
+    method: 'POST',
+    headers: authHeaders(idToken),
+    body: JSON.stringify(body),
   })
 }
