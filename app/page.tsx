@@ -1,7 +1,7 @@
 import { AuthRedirect, HeaderCTAs, HeroCTA } from "@/components/auth-ctas"
 import { LogoCarousel } from "@/components/logo-carousel"
 import { UnderTheHood } from "@/components/under-the-hood"
-import { Mic, Terminal, Footprints } from "lucide-react"
+import { Mic, Terminal, Footprints, Users, Headphones, HeartPulse, MessageSquare } from "lucide-react"
 
 export default function Home() {
   return (
@@ -159,6 +159,75 @@ export default function Home() {
                 Come back to see your changes ready to review. Approve, iterate, and ship.
               </p>
             </div>
+          </div>
+        </section>
+
+        {/* Why Voice */}
+        <section id="why-voice" className="mt-24 max-w-4xl mx-auto w-full">
+          <h2 className="text-center text-sm font-medium text-muted-foreground uppercase tracking-wider mb-4">
+            Why voice?
+          </h2>
+          <h3 className="text-center text-2xl md:text-3xl font-serif font-bold tracking-tight mb-6">
+            A natural extension to your stack
+          </h3>
+          <p className="text-center text-muted-foreground max-w-2xl mx-auto mb-12 text-pretty leading-relaxed">
+            We know voice is not ideal for every task. Walk & Code is designed to extend your existing stack and make you more productive, not replace the tools you already use.
+          </p>
+          
+          <div className="grid md:grid-cols-2 gap-6 mb-12">
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
+                  <Users className="w-4 h-4 text-foreground" />
+                </div>
+                <h4 className="font-semibold text-sm">Faster context switching</h4>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Distinct voices make it easier to keep track of which agent is doing what, reducing the mental load of juggling multiple threads.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
+                  <Headphones className="w-4 h-4 text-foreground" />
+                </div>
+                <h4 className="font-semibold text-sm">Useful away from screens</h4>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Take your work with you while walking, commuting, cooking, or cleaning. Perfect for when looking at a screen constantly is impractical.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
+                  <HeartPulse className="w-4 h-4 text-foreground" />
+                </div>
+                <h4 className="font-semibold text-sm">Better on your body</h4>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Reduce screen exposure before bed and avoid typing-heavy stretches. A more comfortable option when screens or keyboards are tiring.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
+                  <MessageSquare className="w-4 h-4 text-foreground" />
+                </div>
+                <h4 className="font-semibold text-sm">Better expression</h4>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Some developers think more clearly out loud. Express direction faster in conversation than through typing, leading to better ideas.
+              </p>
+            </div>
+          </div>
+
+          <div className="p-6 rounded-xl border border-primary/20 bg-primary/5 text-center max-w-3xl mx-auto">
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Walk & Code is built to be controlled by voice, while still showing you the moments that matter: a design suggestion, a built site, a plan file, or a review step. <span className="font-medium text-foreground">Think of it as 95% voice and 5% screen.</span>
+            </p>
           </div>
         </section>
 

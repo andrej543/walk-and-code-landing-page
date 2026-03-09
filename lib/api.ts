@@ -1,4 +1,5 @@
-const BASE_URL = 'https://t6mck18z5h.execute-api.us-east-2.amazonaws.com/prod'
+const BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || 'https://t6mck18z5h.execute-api.us-east-2.amazonaws.com/prod'
 
 // ── Types ──────────────────────────────────────────────────────────────
 
@@ -158,6 +159,38 @@ export interface ApiError {
 
 // ── Helpers ────────────────────────────────────────────────────────────
 
+function fallbackErrorMessage(path: string, status: number): string {
+  if (status >= 500) {
+    if (path.startsWith('/billing')) {
+      return 'Billing is temporarily unavailable. Please try again in a few minutes.'
+    }
+
+    return 'The service is temporarily unavailable. Please try again later.'
+  }
+
+  return `Request failed with status ${status}`
+}
+
+function sanitizeApiErrorMessage(path: string, status: number, error: unknown): string {
+  const message = typeof error === 'string' ? error.trim() : ''
+
+  if (!message) {
+    return fallbackErrorMessage(path, status)
+  }
+
+  if (status >= 500) {
+    if (/no module named ['"][^'"]+['"]|module not found/i.test(message)) {
+      return fallbackErrorMessage(path, status)
+    }
+
+    if (/traceback|internal server error|exception/i.test(message)) {
+      return fallbackErrorMessage(path, status)
+    }
+  }
+
+  return message
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {}
@@ -170,16 +203,28 @@ async function request<T>(
     },
   })
 
-  const data = await res.json()
+  const rawBody = await res.text()
+  const data = rawBody ? safeParseJson(rawBody) : null
 
   if (!res.ok) {
+    const apiMessage =
+      typeof data === 'object' && data !== null && 'error' in data ? (data as ApiError).error : data
+
     throw new ApiRequestError(
-      (data as ApiError).error || `Request failed with status ${res.status}`,
+      sanitizeApiErrorMessage(path, res.status, apiMessage),
       res.status
     )
   }
 
   return data as T
+}
+
+function safeParseJson(value: string): unknown {
+  try {
+    return JSON.parse(value)
+  } catch {
+    return value
+  }
 }
 
 export class ApiRequestError extends Error {
