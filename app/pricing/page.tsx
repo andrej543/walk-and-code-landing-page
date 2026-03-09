@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Check, Footprints } from "lucide-react"
 import { HeaderCTAs, AuthRedirect } from "@/components/auth-ctas"
+import { Footer } from "@/components/footer"
 
 export default function PricingPage() {
   return (
@@ -163,12 +164,9 @@ export default function PricingPage() {
         </div>
       </main>
 
-      <footer className="border-t border-border py-8 px-6 mt-auto">
-        <div className="max-w-5xl mx-auto text-center text-sm text-muted-foreground space-y-2">
-          <p>Made with 🤍 in San Francisco</p>
-          <p>© Spenat Labs Inc. All Rights Reserved.</p>
-        </div>
-      </footer>
+      <div className="mt-auto">
+        <Footer />
+      </div>
     </div>
   )
 }

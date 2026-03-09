@@ -1,6 +1,7 @@
 import { AuthRedirect, HeaderCTAs, HeroCTA } from "@/components/auth-ctas"
 import { LogoCarousel } from "@/components/logo-carousel"
 import { UnderTheHood } from "@/components/under-the-hood"
+import { Footer } from "@/components/footer"
 import { Mic, Terminal, Footprints, Users, Headphones, HeartPulse, MessageSquare } from "lucide-react"
 
 export default function Home() {
@@ -235,12 +236,7 @@ export default function Home() {
         <UnderTheHood />
       </main>
 
-      <footer className="border-t border-border py-8 px-6">
-        <div className="max-w-5xl mx-auto text-center text-sm text-muted-foreground space-y-2">
-          <p>Made with 🤍 in San Francisco</p>
-          <p>© Spenat Labs Inc. All Rights Reserved.</p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }
