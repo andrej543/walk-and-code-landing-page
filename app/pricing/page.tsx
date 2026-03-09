@@ -1,11 +1,13 @@
 import { Button } from "@/components/ui/button"
 import { Check, Footprints } from "lucide-react"
+import { HeaderCTAs, AuthRedirect } from "@/components/auth-ctas"
 
 export default function PricingPage() {
   return (
     <div className="min-h-screen flex flex-col relative bg-background text-foreground">
+      <AuthRedirect />
       <div className="stars" />
-
+      
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/60 backdrop-blur-md">
         <div className="mx-auto max-w-5xl px-6 py-4 flex items-center justify-between">
@@ -15,17 +17,7 @@ export default function PricingPage() {
             </div>
             <span className="font-semibold tracking-tight">Walk & Code</span>
           </a>
-          <div className="flex items-center gap-3">
-            <a href="/login">
-              <Button size="sm" variant="ghost">Login</Button>
-            </a>
-            <a href="/pricing">
-              <Button size="sm" variant="ghost">Pricing</Button>
-            </a>
-            <a href="/#waitlist">
-              <Button size="sm">Join Waitlist</Button>
-            </a>
-          </div>
+          <HeaderCTAs />
         </div>
       </header>
 

@@ -15,6 +15,7 @@ import {
   ApiRequestError,
 } from '@/lib/api'
 import { getCookie, isValidRedirectUrl } from '@/lib/cookies'
+import { determineAuthDestination } from '@/lib/auth-routing'
 import Link from 'next/link'
 
 export default function LoginPage() {
@@ -55,17 +56,6 @@ function LoginContent() {
     }
   }, [searchParams])
 
-  function getPostLoginRedirect(profileSubdomain: string, frontendUrl?: string | null): string {
-    const redirectUrl = searchParams.get('redirect')
-    if (redirectUrl && isValidRedirectUrl(redirectUrl)) {
-      return redirectUrl
-    }
-    if (frontendUrl) {
-      return frontendUrl
-    }
-    return `https://${profileSubdomain}.walkandcode.com`
-  }
-
   function buildForgotUrl(): string {
     if (redirectParam) {
       return `/forgot-password?redirect=${encodeURIComponent(redirectParam)}`
@@ -81,11 +71,7 @@ function LoginContent() {
 
     try {
       const res = await signin({ email: email.trim().toLowerCase(), password })
-
-      const [profile, billing] = await Promise.all([
-        getUserProfile(res.id_token),
-        getBillingStatus(res.id_token),
-      ])
+      const profile = await getUserProfile(res.id_token)
 
       setTokens({
         id_token: res.id_token,
@@ -96,23 +82,8 @@ function LoginContent() {
         user_sub: profile.sub,
       })
 
-      if (billing.billing_status !== 'active') {
-        window.location.href = '/settings/billing'
-        return
-      }
-
-      try {
-        const instance = await getInstanceStatus(res.id_token)
-
-        if (instance.health === 'healthy' && instance.frontend_url) {
-          window.location.href = getPostLoginRedirect(profile.subdomain, instance.frontend_url)
-          return
-        }
-      } catch {
-        // Fall back to the provisioning flow when the instance is not ready yet.
-      }
-
-      window.location.href = '/onboarding/provisioning'
+      const destination = await determineAuthDestination(res.id_token, redirectParam)
+      window.location.href = destination
     } catch (err) {
       if (err instanceof ApiRequestError) {
         setError(err.message)

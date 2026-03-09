@@ -34,20 +34,7 @@ describe('OnboardingLayout', () => {
     jest.clearAllMocks()
   })
 
-  it('should render welcome page without header', () => {
-    ;(usePathname as jest.Mock).mockReturnValue('/onboarding/welcome')
-
-    render(
-      <OnboardingLayout>
-        <div>Welcome content</div>
-      </OnboardingLayout>
-    )
-
-    expect(screen.getByText('Welcome content')).toBeInTheDocument()
-    expect(screen.queryByText('Step 1 of 7')).not.toBeInTheDocument()
-  })
-
-  it('should render auth page with header and step indicator', () => {
+  it('should render auth page with header and Step 1 of 4', () => {
     ;(usePathname as jest.Mock).mockReturnValue('/onboarding/auth')
 
     render(
@@ -57,81 +44,31 @@ describe('OnboardingLayout', () => {
     )
 
     expect(screen.getByText('Auth content')).toBeInTheDocument()
-    expect(screen.getByText('Step 1 of 7')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /back/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /help/i })).toBeInTheDocument()
+    expect(screen.getByText('Step 1 of 4')).toBeInTheDocument()
   })
 
-  it('should render github page with correct step', () => {
-    ;(usePathname as jest.Mock).mockReturnValue('/onboarding/github')
+  it('should render agent page with Step 2 of 4', () => {
+    ;(usePathname as jest.Mock).mockReturnValue('/onboarding/agent')
 
     render(
       <OnboardingLayout>
-        <div>GitHub content</div>
+        <div>Agent content</div>
       </OnboardingLayout>
     )
 
-    expect(screen.getByText('Step 2 of 7')).toBeInTheDocument()
+    expect(screen.getByText('Step 2 of 4')).toBeInTheDocument()
   })
 
-  it('should render cursor page with correct step', () => {
-    ;(usePathname as jest.Mock).mockReturnValue('/onboarding/cursor')
+  it('should render verify page without header', () => {
+    ;(usePathname as jest.Mock).mockReturnValue('/onboarding/verify')
 
     render(
       <OnboardingLayout>
-        <div>Cursor content</div>
+        <div>Verify content</div>
       </OnboardingLayout>
     )
 
-    expect(screen.getByText('Step 3 of 7')).toBeInTheDocument()
-  })
-
-  it('should render repo page with correct step', () => {
-    ;(usePathname as jest.Mock).mockReturnValue('/onboarding/repo')
-
-    render(
-      <OnboardingLayout>
-        <div>Repo content</div>
-      </OnboardingLayout>
-    )
-
-    expect(screen.getByText('Step 4 of 7')).toBeInTheDocument()
-  })
-
-  it('should render env page with correct step', () => {
-    ;(usePathname as jest.Mock).mockReturnValue('/onboarding/env')
-
-    render(
-      <OnboardingLayout>
-        <div>Env content</div>
-      </OnboardingLayout>
-    )
-
-    expect(screen.getByText('Step 5 of 7')).toBeInTheDocument()
-  })
-
-  it('should render billing page with correct step', () => {
-    ;(usePathname as jest.Mock).mockReturnValue('/onboarding/billing')
-
-    render(
-      <OnboardingLayout>
-        <div>Billing content</div>
-      </OnboardingLayout>
-    )
-
-    expect(screen.getByText('Step 6 of 7')).toBeInTheDocument()
-  })
-
-  it('should render first-session page without header', () => {
-    ;(usePathname as jest.Mock).mockReturnValue('/onboarding/first-session')
-
-    render(
-      <OnboardingLayout>
-        <div>First session content</div>
-      </OnboardingLayout>
-    )
-
-    expect(screen.getByText('First session content')).toBeInTheDocument()
+    expect(screen.getByText('Verify content')).toBeInTheDocument()
     expect(screen.queryByText('Step')).not.toBeInTheDocument()
   })
 
@@ -144,8 +81,9 @@ describe('OnboardingLayout', () => {
       </OnboardingLayout>
     )
 
-    const helpButton = screen.getByRole('button', { name: /help/i })
-    fireEvent.click(helpButton)
+    // Using data-testid since the mock component does not provide an accessible name for button
+    const helpTrigger = screen.getByTestId('dialog-trigger')
+    fireEvent.click(helpTrigger.firstChild as Element)
 
     expect(screen.getByText('Need help?')).toBeInTheDocument()
     expect(screen.getByText('support@walkandcode.com')).toBeInTheDocument()

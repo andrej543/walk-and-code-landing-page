@@ -11,6 +11,14 @@ const logos = [
   { name: "King's College", src: "/logos/kings-college.svg" },
   { name: "Utrecht University", src: "/logos/utrecht-university.svg" },
   { name: "Alpaca Markets", src: "/logos/alpaca-markets.svg" },
+  { name: "Google", src: "/logos/google.svg" },
+  { name: "Notion", src: "/logos/notion.svg" },
+  { name: "Miro", src: "/logos/miro.svg" },
+  { name: "Linear", src: "/logos/linear.svg" },
+  { name: "Vercel", src: "/logos/vercel.svg" },
+  { name: "Supabase", src: "/logos/supabase.svg" },
+  { name: "Replit", src: "/logos/replit.svg" },
+  { name: "Perplexity", src: "/logos/perplexity.svg" },
 ]
 
 export function LogoCarousel() {
@@ -24,29 +32,43 @@ export function LogoCarousel() {
         <div className="relative flex overflow-hidden mask-edges">
           <div className="flex animate-scroll whitespace-nowrap">
             {/* First set of logos */}
-            <div className="flex w-max items-center justify-around gap-16 px-8">
+            <div className="flex w-max items-center justify-around gap-10 px-6">
               {logos.map((logo) => (
-                <Image
+                <div
                   key={logo.name}
-                  src={logo.src}
-                  alt={`${logo.name} logo`}
-                  width={160}
-                  height={40}
-                  className="h-8 w-auto object-contain opacity-70 brightness-0 invert transition-opacity hover:opacity-100"
-                />
+                  className="flex min-w-[140px] flex-col items-center gap-2 opacity-70 transition-opacity hover:opacity-100"
+                >
+                  <Image
+                    src={logo.src}
+                    alt={`${logo.name} logo`}
+                    width={160}
+                    height={40}
+                    className="h-8 w-auto object-contain brightness-0 invert"
+                  />
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {logo.name}
+                  </span>
+                </div>
               ))}
             </div>
             {/* Second set of logos for seamless loop */}
-            <div className="flex w-max items-center justify-around gap-16 px-8" aria-hidden="true">
+            <div className="flex w-max items-center justify-around gap-10 px-6" aria-hidden="true">
               {logos.map((logo) => (
-                <Image
+                <div
                   key={`${logo.name}-duplicate`}
-                  src={logo.src}
-                  alt={`${logo.name} logo`}
-                  width={160}
-                  height={40}
-                  className="h-8 w-auto object-contain opacity-70 brightness-0 invert transition-opacity hover:opacity-100"
-                />
+                  className="flex min-w-[140px] flex-col items-center gap-2 opacity-70 transition-opacity hover:opacity-100"
+                >
+                  <Image
+                    src={logo.src}
+                    alt={`${logo.name} logo`}
+                    width={160}
+                    height={40}
+                    className="h-8 w-auto object-contain brightness-0 invert"
+                  />
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {logo.name}
+                  </span>
+                </div>
               ))}
             </div>
           </div>

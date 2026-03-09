@@ -1,12 +1,12 @@
-import { WaitlistForm } from "@/components/waitlist-form"
+import { AuthRedirect, HeaderCTAs, HeroCTA } from "@/components/auth-ctas"
 import { LogoCarousel } from "@/components/logo-carousel"
 import { UnderTheHood } from "@/components/under-the-hood"
 import { Mic, Terminal, Footprints } from "lucide-react"
-import { Button } from "@/components/ui/button"
 
 export default function Home() {
   return (
     <div className="min-h-screen flex flex-col relative">
+      <AuthRedirect />
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/60 backdrop-blur-md">
         <div className="mx-auto max-w-5xl px-6 py-4 flex items-center justify-between">
@@ -16,20 +16,7 @@ export default function Home() {
             </div>
             <span className="font-serif font-bold tracking-tight text-xl">Walk & Code</span>
           </div>
-          <div className="flex items-center gap-3">
-            <a href="/login">
-              <Button size="sm" variant="ghost">Login</Button>
-            </a>
-            <a href="/pricing">
-              <Button size="sm" variant="ghost">Pricing</Button>
-            </a>
-            <a href="/onboarding/password">
-              <Button size="sm" variant="outline">Private Beta Access</Button>
-            </a>
-            <a href="#waitlist">
-              <Button size="sm">Join Waitlist</Button>
-            </a>
-          </div>
+          <HeaderCTAs />
         </div>
       </header>
 
@@ -74,15 +61,70 @@ export default function Home() {
           </div>
 
           <div className="pt-4">
-            <a href="#waitlist">
-              <Button size="lg" className="px-8">
-                Join Waitlist
-              </Button>
-            </a>
+            <HeroCTA />
           </div>
         </div>
 
         <LogoCarousel />
+
+        {/* Use Cases */}
+        <section id="use-cases" className="mt-24 max-w-4xl mx-auto w-full">
+          <h2 className="text-center text-sm font-medium text-muted-foreground uppercase tracking-wider mb-4">
+            How people use Walk & Code
+          </h2>
+          <h3 className="text-center text-2xl md:text-3xl font-serif font-bold tracking-tight mb-12">
+            Internal tools, side projects, small production fixes
+          </h3>
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
+                  <Mic className="w-4 h-4 text-foreground" />
+                </div>
+                <h4 className="font-semibold text-sm">Internal Tool</h4>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed italic">
+                "Build a quick admin dashboard using Next.js and shadcn. It needs a table to list all users from our Supabase database, and a simple search bar to filter by email."
+              </p>
+            </div>
+
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
+                  <Mic className="w-4 h-4 text-foreground" />
+                </div>
+                <h4 className="font-semibold text-sm">Side Project</h4>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed italic">
+                "Let's start a habit tracker app. Set up a React Native project with Expo, add a bottom tab navigation, and create a calendar view on the home screen where I can tap days to mark them."
+              </p>
+            </div>
+
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
+                  <Mic className="w-4 h-4 text-foreground" />
+                </div>
+                <h4 className="font-semibold text-sm">Small Fix</h4>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed italic">
+                "Take a look at the user profile component. The image isn't loading correctly on Safari. Can you update the image props to use the correct loader and add a fallback placeholder?"
+              </p>
+            </div>
+
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
+                  <Mic className="w-4 h-4 text-foreground" />
+                </div>
+                <h4 className="font-semibold text-sm">Automation Script</h4>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed italic">
+                "Write a Python script that goes through all the CSV files in the data folder, extracts the email addresses from the third column, removes any duplicates, and saves them to a text file."
+              </p>
+            </div>
+          </div>
+        </section>
 
         {/* How it works */}
         <section id="how-it-works" className="mt-24 max-w-4xl mx-auto w-full">
@@ -122,11 +164,6 @@ export default function Home() {
 
         {/* Under the Hood */}
         <UnderTheHood />
-
-        {/* Waitlist Form */}
-        <section id="waitlist" className="mt-24 max-w-md mx-auto w-full">
-          <WaitlistForm />
-        </section>
       </main>
 
       <footer className="border-t border-border py-8 px-6">

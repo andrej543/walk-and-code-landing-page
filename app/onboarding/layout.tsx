@@ -21,7 +21,6 @@ export default function OnboardingLayout({
   const pathname = usePathname()
 
   const steps = [
-    '/onboarding/welcome',
     '/onboarding/auth',
     '/onboarding/agent',
     '/onboarding/permissions',
@@ -30,13 +29,11 @@ export default function OnboardingLayout({
   ]
 
   const currentStepIndex = steps.indexOf(pathname)
-  const isPassword = pathname === '/onboarding/password'
-  const isWelcome = pathname === '/onboarding/welcome'
   const isVerify = pathname === '/onboarding/verify'
   const isBilling = pathname === '/onboarding/billing'
   const isProvisioning = pathname === '/onboarding/provisioning'
 
-  const showHeader = !isPassword && !isWelcome && !isVerify && !isBilling && !isProvisioning
+  const showHeader = !isVerify && !isBilling && !isProvisioning
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -52,9 +49,9 @@ export default function OnboardingLayout({
               <ChevronLeft className="w-5 h-5" />
             </Button>
             
-            {currentStepIndex > 0 && currentStepIndex <= 4 && (
+            {currentStepIndex >= 0 && currentStepIndex <= 3 && (
               <span className="text-sm font-medium text-muted-foreground">
-                Step {currentStepIndex} of 4
+                Step {currentStepIndex + 1} of 4
               </span>
             )}
 

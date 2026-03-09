@@ -7,7 +7,7 @@ export default function FirstSessionPage() {
   const router = useRouter()
 
   useEffect(() => {
-    router.replace('/onboarding/welcome')
+    router.replace('/onboarding/auth')
   }, [router])
 
   return null
