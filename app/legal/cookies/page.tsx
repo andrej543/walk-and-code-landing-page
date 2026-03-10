@@ -6,14 +6,6 @@ export default function CookiesPage() {
       <div className="border-b border-border/50 pb-6">
         <h1 className="text-3xl md:text-4xl font-serif font-bold tracking-tight text-foreground mb-3">Cookies Policy</h1>
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            Active
-          </span>
-          <span>&middot;</span>
           <span>Effective Date: March 8, 2026</span>
         </div>
       </div>
