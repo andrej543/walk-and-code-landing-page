@@ -49,7 +49,7 @@ export function Footer() {
                 <Link href="#" className="hover:text-foreground transition-colors">About</Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-foreground transition-colors">Legal</Link>
+                <Link href="/legal" className="hover:text-foreground transition-colors">Legal</Link>
               </li>
             </ul>
           </div>
