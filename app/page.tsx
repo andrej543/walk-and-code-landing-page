@@ -24,15 +24,6 @@ export default function Home() {
       {/* Hero */}
       <main className="flex-1 flex flex-col items-center justify-center px-6 pt-24 pb-12">
         <div className="max-w-3xl mx-auto text-center space-y-8">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-secondary/50 text-sm text-muted-foreground">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            Coming soon
-          </div>
-
           {/* Headline */}
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-bold tracking-tight text-balance">
             Code with <span className="italic text-accent-gold pr-2">your voice</span>.

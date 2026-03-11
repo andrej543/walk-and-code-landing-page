@@ -92,6 +92,23 @@
     @apply bg-background text-foreground;
     min-height: 100vh;
   }
+  
+  /* Add pointer cursor to all clickable elements */
+  button, 
+  a, 
+  [role="button"], 
+  input[type="submit"], 
+  input[type="button"], 
+  input[type="reset"] {
+    @apply cursor-pointer;
+  }
+
+  /* Add fallback hover feedback for native buttons and links that don't have their own */
+  a:hover:not(.no-hover-feedback),
+  button:hover:not(:disabled):not([class*="hover:"]) {
+    opacity: 0.8;
+    transition: opacity 0.2s ease-in-out;
+  }
 }
 
 @keyframes scroll {
