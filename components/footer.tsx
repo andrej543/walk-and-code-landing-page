@@ -46,7 +46,7 @@ export function Footer() {
             <h4 className="font-semibold text-sm tracking-wide">Company</h4>
             <ul className="flex flex-col gap-3 text-sm text-muted-foreground">
               <li>
-                <Link href="#" className="hover:text-foreground transition-colors">About</Link>
+                <Link href="/about" className="hover:text-foreground transition-colors">About</Link>
               </li>
               <li>
                 <Link href="/legal" className="hover:text-foreground transition-colors">Legal</Link>

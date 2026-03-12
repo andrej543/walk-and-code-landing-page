@@ -46,6 +46,9 @@ export function HeaderCTAs() {
   if (!mounted) {
     return (
       <div className="flex items-center gap-3">
+        <a href="/about">
+          <Button size="sm" variant="ghost">About</Button>
+        </a>
         <a href="/pricing">
           <Button size="sm" variant="ghost">Pricing</Button>
         </a>
@@ -57,6 +60,9 @@ export function HeaderCTAs() {
 
   return (
     <div className="flex items-center gap-3">
+      <a href="/about">
+        <Button size="sm" variant="ghost">About</Button>
+      </a>
       <a href="/pricing">
         <Button size="sm" variant="ghost">Pricing</Button>
       </a>

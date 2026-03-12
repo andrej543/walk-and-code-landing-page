@@ -3,6 +3,7 @@ import { LogoCarousel } from "@/components/logo-carousel"
 import { UnderTheHood } from "@/components/under-the-hood"
 import { Footer } from "@/components/footer"
 import { Mic, Terminal, Footprints, Users, Headphones, HeartPulse, MessageSquare } from "lucide-react"
+import Link from "next/link"
 
 export default function Home() {
   return (
@@ -11,12 +12,14 @@ export default function Home() {
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/60 backdrop-blur-md">
         <div className="mx-auto max-w-5xl px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
             <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-foreground">
               <Footprints className="w-4 h-4 text-background" />
             </div>
             <span className="font-serif font-bold tracking-tight text-xl">Walk & Code</span>
-          </div>
+          </Link>
+        </div>
+        <div className="absolute right-6 top-4">
           <HeaderCTAs />
         </div>
       </header>
