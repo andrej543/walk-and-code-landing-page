@@ -25,7 +25,7 @@ export default function Home() {
       </header>
 
       {/* Hero */}
-      <main className="flex-1 flex flex-col items-center justify-center px-6 pt-24 pb-12">
+      <main className="flex-1 flex flex-col items-center justify-center px-6 pt-36 md:pt-28 pb-12">
         <div className="max-w-3xl mx-auto text-center space-y-8">
           {/* Headline */}
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-bold tracking-tight text-balance">

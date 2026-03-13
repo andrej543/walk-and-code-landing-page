@@ -25,7 +25,7 @@ export default function PricingPage() {
       </header>
 
       {/* Pricing Content */}
-      <main className="flex-1 flex flex-col items-center justify-center px-6 pt-32 pb-24">
+      <main className="flex-1 flex flex-col items-center justify-center px-6 pt-36 md:pt-32 pb-24">
         <div className="max-w-5xl w-full mx-auto grid md:grid-cols-2 gap-8 lg:gap-12 items-start justify-center">
           
           {/* Pro+ Plan */}

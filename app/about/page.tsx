@@ -24,7 +24,7 @@ export default function AboutPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col pt-12">
+      <main className="flex-1 flex flex-col pt-24 md:pt-12">
         <About />
       </main>
 
