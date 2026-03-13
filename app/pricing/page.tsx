@@ -11,14 +11,16 @@ export default function PricingPage() {
       
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/60 backdrop-blur-md">
-        <div className="mx-auto max-w-5xl px-6 py-4 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+          <a href="/" className="flex items-center gap-2 shrink-0">
             <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-foreground">
               <Footprints className="w-4 h-4 text-background" />
             </div>
-            <span className="font-semibold tracking-tight">Walk & Code</span>
+            <span className="font-semibold tracking-tight whitespace-nowrap">Walk & Code</span>
           </a>
-          <HeaderCTAs />
+          <div className="flex items-center">
+            <HeaderCTAs />
+          </div>
         </div>
       </header>
 

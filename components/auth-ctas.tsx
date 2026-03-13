@@ -45,38 +45,38 @@ export function HeaderCTAs() {
 
   if (!mounted) {
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
         <a href="/about">
-          <Button size="sm" variant="ghost">About</Button>
+          <Button size="sm" variant="ghost" className="px-2 sm:px-3">About</Button>
         </a>
         <a href="/pricing">
-          <Button size="sm" variant="ghost">Pricing</Button>
+          <Button size="sm" variant="ghost" className="px-2 sm:px-3">Pricing</Button>
         </a>
-        <Button size="sm" variant="outline" className="opacity-50">Login</Button>
-        <Button size="sm" className="opacity-50">Sign up</Button>
+        <Button size="sm" variant="outline" className="opacity-50 px-3 sm:px-4">Login</Button>
+        <Button size="sm" className="opacity-50 px-3 sm:px-4">Sign up</Button>
       </div>
     )
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
       <a href="/about">
-        <Button size="sm" variant="ghost">About</Button>
+        <Button size="sm" variant="ghost" className="px-2 sm:px-3">About</Button>
       </a>
       <a href="/pricing">
-        <Button size="sm" variant="ghost">Pricing</Button>
+        <Button size="sm" variant="ghost" className="px-2 sm:px-3">Pricing</Button>
       </a>
       {hasToken ? (
         <a href="/login">
-          <Button size="sm">Open Workspace</Button>
+          <Button size="sm" className="px-3 sm:px-4">Open Workspace</Button>
         </a>
       ) : (
         <>
           <a href="/login">
-            <Button size="sm" variant="ghost">Login</Button>
+            <Button size="sm" variant="ghost" className="px-2 sm:px-3">Login</Button>
           </a>
           <a href="/onboarding/auth">
-            <Button size="sm">Sign up</Button>
+            <Button size="sm" className="px-3 sm:px-4">Sign up</Button>
           </a>
         </>
       )}
