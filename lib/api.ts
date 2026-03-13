@@ -9,6 +9,7 @@ export interface SignupRequest {
   password: string
   subdomain: string
   phone_number?: string
+  country_code?: string
   secrets?: Record<string, string>
 }
 

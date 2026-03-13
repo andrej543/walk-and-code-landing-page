@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { AlertCircle, CheckCircle2, Loader2, Eye, EyeOff } from "lucide-react"
+import { AlertCircle, CheckCircle2, Loader2, Eye, EyeOff, ChevronDown, HelpCircle } from "lucide-react"
 import { useOnboardingStore } from '@/store/onboarding-store'
 
 const SUBDOMAIN_REGEX = /^[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]$/
@@ -14,31 +14,131 @@ const CHECK_SUBDOMAIN_URL = 'https://t6mck18z5h.execute-api.us-east-2.amazonaws.
 type SubdomainStatus = 'idle' | 'checking' | 'available' | 'taken' | 'error'
 const E164_REGEX = /^\+[1-9]\d{1,14}$/
 
-function normalizePhoneNumber(raw: string): { e164: string | null; hint: string } {
+// Common country codes with flags
+const COUNTRY_CODES = [
+  { code: 'US', name: 'United States', dialCode: '+1', flag: '🇺🇸' },
+  { code: 'GB', name: 'United Kingdom', dialCode: '+44', flag: '🇬🇧' },
+  { code: 'CA', name: 'Canada', dialCode: '+1', flag: '🇨🇦' },
+  { code: 'AU', name: 'Australia', dialCode: '+61', flag: '🇦🇺' },
+  { code: 'DE', name: 'Germany', dialCode: '+49', flag: '🇩🇪' },
+  { code: 'FR', name: 'France', dialCode: '+33', flag: '🇫🇷' },
+  { code: 'IT', name: 'Italy', dialCode: '+39', flag: '🇮🇹' },
+  { code: 'ES', name: 'Spain', dialCode: '+34', flag: '🇪🇸' },
+  { code: 'NL', name: 'Netherlands', dialCode: '+31', flag: '🇳🇱' },
+  { code: 'BE', name: 'Belgium', dialCode: '+32', flag: '🇧🇪' },
+  { code: 'CH', name: 'Switzerland', dialCode: '+41', flag: '🇨🇭' },
+  { code: 'AT', name: 'Austria', dialCode: '+43', flag: '🇦🇹' },
+  { code: 'SE', name: 'Sweden', dialCode: '+46', flag: '🇸🇪' },
+  { code: 'NO', name: 'Norway', dialCode: '+47', flag: '🇳🇴' },
+  { code: 'DK', name: 'Denmark', dialCode: '+45', flag: '🇩🇰' },
+  { code: 'FI', name: 'Finland', dialCode: '+358', flag: '🇫🇮' },
+  { code: 'PL', name: 'Poland', dialCode: '+48', flag: '🇵🇱' },
+  { code: 'IE', name: 'Ireland', dialCode: '+353', flag: '🇮🇪' },
+  { code: 'PT', name: 'Portugal', dialCode: '+351', flag: '🇵🇹' },
+  { code: 'GR', name: 'Greece', dialCode: '+30', flag: '🇬🇷' },
+  { code: 'CZ', name: 'Czech Republic', dialCode: '+420', flag: '🇨🇿' },
+  { code: 'HU', name: 'Hungary', dialCode: '+36', flag: '🇭🇺' },
+  { code: 'RO', name: 'Romania', dialCode: '+40', flag: '🇷🇴' },
+  { code: 'BG', name: 'Bulgaria', dialCode: '+359', flag: '🇧🇬' },
+  { code: 'HR', name: 'Croatia', dialCode: '+385', flag: '🇭🇷' },
+  { code: 'SI', name: 'Slovenia', dialCode: '+386', flag: '🇸🇮' },
+  { code: 'SK', name: 'Slovakia', dialCode: '+421', flag: '🇸🇰' },
+  { code: 'LT', name: 'Lithuania', dialCode: '+370', flag: '🇱🇹' },
+  { code: 'LV', name: 'Latvia', dialCode: '+371', flag: '🇱🇻' },
+  { code: 'EE', name: 'Estonia', dialCode: '+372', flag: '🇪🇪' },
+  { code: 'IN', name: 'India', dialCode: '+91', flag: '🇮🇳' },
+  { code: 'CN', name: 'China', dialCode: '+86', flag: '🇨🇳' },
+  { code: 'JP', name: 'Japan', dialCode: '+81', flag: '🇯🇵' },
+  { code: 'KR', name: 'South Korea', dialCode: '+82', flag: '🇰🇷' },
+  { code: 'SG', name: 'Singapore', dialCode: '+65', flag: '🇸🇬' },
+  { code: 'HK', name: 'Hong Kong', dialCode: '+852', flag: '🇭🇰' },
+  { code: 'TW', name: 'Taiwan', dialCode: '+886', flag: '🇹🇼' },
+  { code: 'MY', name: 'Malaysia', dialCode: '+60', flag: '🇲🇾' },
+  { code: 'TH', name: 'Thailand', dialCode: '+66', flag: '🇹🇭' },
+  { code: 'VN', name: 'Vietnam', dialCode: '+84', flag: '🇻🇳' },
+  { code: 'ID', name: 'Indonesia', dialCode: '+62', flag: '🇮🇩' },
+  { code: 'PH', name: 'Philippines', dialCode: '+63', flag: '🇵🇭' },
+  { code: 'MX', name: 'Mexico', dialCode: '+52', flag: '🇲🇽' },
+  { code: 'BR', name: 'Brazil', dialCode: '+55', flag: '🇧🇷' },
+  { code: 'AR', name: 'Argentina', dialCode: '+54', flag: '🇦🇷' },
+  { code: 'CL', name: 'Chile', dialCode: '+56', flag: '🇨🇱' },
+  { code: 'CO', name: 'Colombia', dialCode: '+57', flag: '🇨🇴' },
+  { code: 'PE', name: 'Peru', dialCode: '+51', flag: '🇵🇪' },
+  { code: 'VE', name: 'Venezuela', dialCode: '+58', flag: '🇻🇪' },
+  { code: 'UY', name: 'Uruguay', dialCode: '+598', flag: '🇺🇾' },
+  { code: 'PY', name: 'Paraguay', dialCode: '+595', flag: '🇵🇾' },
+  { code: 'BO', name: 'Bolivia', dialCode: '+591', flag: '🇧🇴' },
+  { code: 'EC', name: 'Ecuador', dialCode: '+593', flag: '🇪🇨' },
+  { code: 'ZA', name: 'South Africa', dialCode: '+27', flag: '🇿🇦' },
+  { code: 'EG', name: 'Egypt', dialCode: '+20', flag: '🇪🇬' },
+  { code: 'NG', name: 'Nigeria', dialCode: '+234', flag: '🇳🇬' },
+  { code: 'KE', name: 'Kenya', dialCode: '+254', flag: '🇰🇪' },
+  { code: 'MA', name: 'Morocco', dialCode: '+212', flag: '🇲🇦' },
+  { code: 'GH', name: 'Ghana', dialCode: '+233', flag: '🇬🇭' },
+  { code: 'ET', name: 'Ethiopia', dialCode: '+251', flag: '🇪🇹' },
+  { code: 'UG', name: 'Uganda', dialCode: '+256', flag: '🇺🇬' },
+  { code: 'TZ', name: 'Tanzania', dialCode: '+255', flag: '🇹🇿' },
+  { code: 'AE', name: 'United Arab Emirates', dialCode: '+971', flag: '🇦🇪' },
+  { code: 'SA', name: 'Saudi Arabia', dialCode: '+966', flag: '🇸🇦' },
+  { code: 'IL', name: 'Israel', dialCode: '+972', flag: '🇮🇱' },
+  { code: 'TR', name: 'Turkey', dialCode: '+90', flag: '🇹🇷' },
+  { code: 'RU', name: 'Russia', dialCode: '+7', flag: '🇷🇺' },
+  { code: 'UA', name: 'Ukraine', dialCode: '+380', flag: '🇺🇦' },
+  { code: 'NZ', name: 'New Zealand', dialCode: '+64', flag: '🇳🇿' },
+  { code: 'PK', name: 'Pakistan', dialCode: '+92', flag: '🇵🇰' },
+  { code: 'BD', name: 'Bangladesh', dialCode: '+880', flag: '🇧🇩' },
+  { code: 'LK', name: 'Sri Lanka', dialCode: '+94', flag: '🇱🇰' },
+  { code: 'NP', name: 'Nepal', dialCode: '+977', flag: '🇳🇵' },
+  { code: 'MM', name: 'Myanmar', dialCode: '+95', flag: '🇲🇲' },
+  { code: 'KH', name: 'Cambodia', dialCode: '+855', flag: '🇰🇭' },
+  { code: 'LA', name: 'Laos', dialCode: '+856', flag: '🇱🇦' },
+  { code: 'BN', name: 'Brunei', dialCode: '+673', flag: '🇧🇳' },
+  { code: 'IS', name: 'Iceland', dialCode: '+354', flag: '🇮🇸' },
+  { code: 'MT', name: 'Malta', dialCode: '+356', flag: '🇲🇹' },
+  { code: 'CY', name: 'Cyprus', dialCode: '+357', flag: '🇨🇾' },
+  { code: 'LU', name: 'Luxembourg', dialCode: '+352', flag: '🇱🇺' },
+  { code: 'MC', name: 'Monaco', dialCode: '+377', flag: '🇲🇨' },
+  { code: 'LI', name: 'Liechtenstein', dialCode: '+423', flag: '🇱🇮' },
+  { code: 'AD', name: 'Andorra', dialCode: '+376', flag: '🇦🇩' },
+  { code: 'SM', name: 'San Marino', dialCode: '+378', flag: '🇸🇲' },
+  { code: 'VA', name: 'Vatican City', dialCode: '+379', flag: '🇻🇦' },
+]
+
+// Sort by country name
+COUNTRY_CODES.sort((a, b) => a.name.localeCompare(b.name))
+
+function normalizePhoneNumber(raw: string, countryDialCode: string): { e164: string | null; hint: string } {
   const trimmed = raw.trim()
   if (!trimmed) return { e164: null, hint: '' }
 
-  const hasPlus = trimmed.startsWith('+')
+  // Remove all non-digit characters
   const digits = trimmed.replace(/\D/g, '')
 
-  if (hasPlus && digits.length >= 2 && digits.length <= 15) {
+  // If user entered a number starting with the country code, use it directly
+  if (trimmed.startsWith('+')) {
     const candidate = `+${digits}`
-    if (E164_REGEX.test(candidate)) return { e164: candidate, hint: candidate }
+    if (E164_REGEX.test(candidate) && digits.length >= 7 && digits.length <= 15) {
+      return { e164: candidate, hint: candidate }
+    }
   }
 
-  if (digits.length === 10) {
-    return { e164: `+1${digits}`, hint: `+1${digits}` }
+  // Combine country code with phone digits
+  const dialCodeDigits = countryDialCode.replace(/\D/g, '')
+  const fullNumber = `+${dialCodeDigits}${digits}`
+
+  if (digits.length >= 7 && digits.length <= 12 && E164_REGEX.test(fullNumber)) {
+    return { e164: fullNumber, hint: fullNumber }
   }
 
-  if (digits.length === 11 && digits.startsWith('1')) {
-    return { e164: `+${digits}`, hint: `+${digits}` }
+  if (digits.length < 7) {
+    return { e164: null, hint: 'Phone number too short' }
   }
 
-  if (digits.length >= 7 && digits.length <= 15 && !hasPlus) {
-    return { e164: null, hint: 'Include a country code, e.g. +1 for US' }
+  if (digits.length > 12) {
+    return { e164: null, hint: 'Phone number too long' }
   }
 
-  return { e164: null, hint: 'Could not parse phone number' }
+  return { e164: null, hint: 'Invalid phone number' }
 }
 
 function validatePassword(pw: string): string | null {
@@ -62,8 +162,44 @@ export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [subdomainStatus, setSubdomainStatus] = useState<SubdomainStatus>('idle')
+  const [minLengthWarning, setMinLengthWarning] = useState(false)
+  const [countryCode, setCountryCode] = useState(account.country_code || 'US')
+  const [showCountryDropdown, setShowCountryDropdown] = useState(false)
+  const countryDropdownRef = useRef<HTMLDivElement>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const minLengthDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+
+  // Detect country from IP address on mount
+  useEffect(() => {
+    const detectCountry = async () => {
+      try {
+        const response = await fetch('https://ipapi.co/json/')
+        if (response.ok) {
+          const data = await response.json()
+          const detectedCountry = data.country_code
+          if (detectedCountry && COUNTRY_CODES.find(c => c.code === detectedCountry)) {
+            setCountryCode(detectedCountry)
+          }
+        }
+      } catch {
+        // Fallback to US if detection fails
+        console.log('Could not detect country, defaulting to US')
+      }
+    }
+    detectCountry()
+  }, [])
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (countryDropdownRef.current && !countryDropdownRef.current.contains(event.target as Node)) {
+        setShowCountryDropdown(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
   const checkSubdomainAvailability = useCallback(async (value: string) => {
     if (abortRef.current) abortRef.current.abort()
@@ -98,6 +234,7 @@ export default function AuthPage() {
   useEffect(() => {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current)
+      if (minLengthDebounceRef.current) clearTimeout(minLengthDebounceRef.current)
       if (abortRef.current) abortRef.current.abort()
     }
   }, [])
@@ -108,7 +245,8 @@ export default function AuthPage() {
 
     if (!name.trim()) newErrors.name = 'Name is required'
     if (!email.trim()) newErrors.email = 'Email is required'
-    const phoneResult = normalizePhoneNumber(phone)
+    const selectedCountry = COUNTRY_CODES.find(c => c.code === countryCode)
+    const phoneResult = normalizePhoneNumber(phone, selectedCountry?.dialCode || '+1')
     if (phone.trim() && !phoneResult.e164) {
       newErrors.phone = phoneResult.hint || 'Invalid phone number'
     }
@@ -132,6 +270,7 @@ export default function AuthPage() {
       name: name.trim(),
       email: email.trim().toLowerCase(),
       phone_number: phoneResult.e164 ?? '',
+      country_code: countryCode,
       password,
       subdomain: subdomain.trim(),
     })
@@ -149,7 +288,7 @@ export default function AuthPage() {
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Name */}
         <div className="space-y-2">
-          <Label htmlFor="name">Name</Label>
+          <Label htmlFor="name">Full Name</Label>
           <Input
             id="name"
             placeholder="John Doe"
@@ -183,20 +322,66 @@ export default function AuthPage() {
         {/* Phone (optional) */}
         <div className="space-y-2">
           <Label htmlFor="phone">Phone number</Label>
-          <Input
-            id="phone"
-            type="tel"
-            placeholder="(555) 123-4567"
-            value={phone}
-            onChange={(e) => { setPhone(e.target.value); setErrors((p) => ({ ...p, phone: '' })) }}
-          />
+          <div className="flex gap-2">
+            {/* Country Code Dropdown */}
+            <div className="relative shrink-0" ref={countryDropdownRef}>
+              <button
+                type="button"
+                onClick={() => setShowCountryDropdown(!showCountryDropdown)}
+                className="flex items-center gap-2 px-3 py-2 h-10 rounded-md border border-input bg-background text-sm hover:bg-accent hover:text-accent-foreground transition-colors min-w-[120px]"
+              >
+                {(() => {
+                  const country = COUNTRY_CODES.find(c => c.code === countryCode)
+                  return country ? (
+                    <span className="flex items-center gap-2">
+                      <span className="text-base">{country.flag}</span>
+                      <span className="text-muted-foreground">{country.dialCode}</span>
+                    </span>
+                  ) : null
+                })()}
+                <ChevronDown className="w-4 h-4 ml-auto text-muted-foreground" />
+              </button>
+              {showCountryDropdown && (
+                <div className="absolute top-full left-0 mt-1 w-[280px] max-h-[300px] overflow-y-auto rounded-md border border-input bg-background shadow-lg z-50">
+                  {COUNTRY_CODES.map((country) => (
+                    <button
+                      key={country.code}
+                      type="button"
+                      onClick={() => {
+                        setCountryCode(country.code)
+                        setShowCountryDropdown(false)
+                        setErrors((p) => ({ ...p, phone: '' }))
+                      }}
+                      className={`flex items-center gap-3 w-full px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors text-left ${
+                        countryCode === country.code ? 'bg-accent' : ''
+                      }`}
+                    >
+                      <span className="text-base shrink-0">{country.flag}</span>
+                      <span className="flex-1 truncate">{country.name}</span>
+                      <span className="text-muted-foreground shrink-0">{country.dialCode}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {/* Phone Input */}
+            <Input
+              id="phone"
+              type="tel"
+              placeholder="(555) 123-4567"
+              value={phone}
+              onChange={(e) => { setPhone(e.target.value); setErrors((p) => ({ ...p, phone: '' })) }}
+              className="flex-1"
+            />
+          </div>
           {errors.phone && (
             <p className="text-xs text-red-500 flex items-center gap-1">
               <AlertCircle className="w-3 h-3" /> {errors.phone}
             </p>
           )}
           {!errors.phone && phone.trim() && (() => {
-            const { e164, hint } = normalizePhoneNumber(phone)
+            const selectedCountry = COUNTRY_CODES.find(c => c.code === countryCode)
+            const { e164, hint } = normalizePhoneNumber(phone, selectedCountry?.dialCode || '+1')
             if (e164) return (
               <p className="text-xs text-green-500 flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3" /> {e164}
@@ -240,7 +425,17 @@ export default function AuthPage() {
 
         {/* Subdomain */}
         <div className="space-y-2">
-          <Label htmlFor="subdomain">Subdomain</Label>
+          <div className="flex items-center gap-2">
+            <Label htmlFor="subdomain">Claim your subdomain</Label>
+            <div className="group relative">
+              <HelpCircle className="w-4 h-4 text-muted-foreground cursor-help" />
+              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 text-xs bg-popover text-popover-foreground rounded-md border shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                <p className="font-medium mb-1">What is this?</p>
+                <p className="text-muted-foreground">Your subdomain creates your unique workspace URL (e.g., my-workspace.walkandcode.com). Choose something memorable that represents you or your team.</p>
+                <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-popover" />
+              </div>
+            </div>
+          </div>
           <div className="flex items-center gap-2">
             <Input
               id="subdomain"
@@ -251,8 +446,16 @@ export default function AuthPage() {
                 setSubdomain(val)
                 setErrors((p) => ({ ...p, subdomain: '' }))
                 setSubdomainStatus('idle')
+                setMinLengthWarning(false)
                 if (debounceRef.current) clearTimeout(debounceRef.current)
+                if (minLengthDebounceRef.current) clearTimeout(minLengthDebounceRef.current)
                 debounceRef.current = setTimeout(() => checkSubdomainAvailability(val), 500)
+                // Check for minimum length after 4 seconds if only 1-2 characters entered
+                if (val.length >= 1 && val.length < 3) {
+                  minLengthDebounceRef.current = setTimeout(() => {
+                    setMinLengthWarning(true)
+                  }, 4000)
+                }
               }}
               className="flex-1"
             />
@@ -263,27 +466,32 @@ export default function AuthPage() {
               <AlertCircle className="w-3 h-3" /> {errors.subdomain}
             </p>
           )}
-          {!errors.subdomain && subdomainStatus === 'checking' && (
+          {minLengthWarning && !errors.subdomain && subdomain.length < 3 && subdomain.length > 0 && (
+            <p className="text-xs text-amber-500 flex items-center gap-1">
+              <AlertCircle className="w-3 h-3" /> Minimum 3 characters required
+            </p>
+          )}
+          {!errors.subdomain && !minLengthWarning && subdomainStatus === 'checking' && (
             <p className="text-xs text-muted-foreground flex items-center gap-1">
               <Loader2 className="w-3 h-3 animate-spin" /> Checking availability…
             </p>
           )}
-          {!errors.subdomain && subdomainStatus === 'available' && (
+          {!errors.subdomain && !minLengthWarning && subdomainStatus === 'available' && (
             <p className="text-xs text-green-500 flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3" /> Name available
             </p>
           )}
-          {!errors.subdomain && subdomainStatus === 'taken' && (
+          {!errors.subdomain && !minLengthWarning && subdomainStatus === 'taken' && (
             <p className="text-xs text-red-500 flex items-center gap-1">
               <AlertCircle className="w-3 h-3" /> Name taken
             </p>
           )}
-          {!errors.subdomain && subdomainStatus === 'error' && (
+          {!errors.subdomain && !minLengthWarning && subdomainStatus === 'error' && (
             <p className="text-xs text-amber-500 flex items-center gap-1">
               <AlertCircle className="w-3 h-3" /> Could not check availability
             </p>
           )}
-          {subdomain && !errors.subdomain && subdomainStatus !== 'taken' && (
+          {subdomain && !errors.subdomain && !minLengthWarning && subdomainStatus !== 'taken' && subdomain.length >= 3 && (
             <p className="text-xs text-muted-foreground">
               Your machine will be at <span className="font-mono">{subdomain}.walkandcode.com</span>
             </p>
@@ -299,9 +507,9 @@ export default function AuthPage() {
 
       <div className="text-center text-xs text-muted-foreground px-4">
         By continuing, you agree to the{' '}
-        <a href="#" className="underline hover:text-foreground">Terms &amp; Conditions</a>
+        <a href="/legal/terms" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">Terms &amp; Conditions</a>
         {' '}and{' '}
-        <a href="#" className="underline hover:text-foreground">Privacy Policy</a>.
+        <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">Privacy Policy</a>.
       </div>
     </div>
   )

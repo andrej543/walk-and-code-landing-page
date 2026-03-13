@@ -13,6 +13,7 @@ export interface OnboardingState {
     email: string
     password: string
     phone_number: string
+    country_code: string
     subdomain: string
   }
 
@@ -28,6 +29,7 @@ const initialAccount = {
   email: '',
   password: '',
   phone_number: '',
+  country_code: 'US',
   subdomain: '',
 }
 

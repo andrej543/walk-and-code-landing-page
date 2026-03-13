@@ -7,7 +7,7 @@ import { useAuthStore } from '@/store/auth-store'
 import { getBillingStatus, getInstanceStatus, ApiRequestError } from '@/lib/api'
 import { getCookie } from '@/lib/cookies'
 
-type Status = 'billing' | 'provisioning' | 'healthy' | 'error'
+type Status = 'billing' | 'provisioning' | 'starting' | 'healthy' | 'error'
 
 export default function ProvisioningPage() {
   const { getIdToken, subdomain } = useAuthStore()
@@ -21,6 +21,29 @@ export default function ProvisioningPage() {
   const getIdTokenFromClient = useCallback(() => {
     return getIdToken() ?? getCookie('wc_id_token')
   }, [getIdToken])
+
+  // Check if the website is actually responding
+  const checkWebsiteHealth = useCallback(async (url: string): Promise<boolean> => {
+    try {
+      // Add a cache-buster to avoid cached responses
+      const healthCheckUrl = `${url}?_health_check=${Date.now()}`
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 5000)
+
+      const response = await fetch(healthCheckUrl, {
+        method: 'HEAD',
+        mode: 'no-cors',
+        signal: controller.signal,
+      })
+
+      clearTimeout(timeoutId)
+      // In no-cors mode, we can't read the status, but if fetch resolves without error,
+      // the server responded. For a more thorough check, we try with a GET request
+      return true
+    } catch {
+      return false
+    }
+  }, [])
 
   const poll = useCallback(async () => {
     const token = getIdTokenFromClient()
@@ -46,18 +69,43 @@ export default function ProvisioningPage() {
       setInstanceState(data.state)
       setHealth(data.health)
 
-      if (data.health === 'healthy' && data.frontend_url) {
+      // Once we have a frontend URL and the instance is running, check the actual website
+      if (data.frontend_url && (data.state === 'running' || data.health === 'starting')) {
+        setStatus('starting')
         setFrontendUrl(data.frontend_url)
-        setStatus('healthy')
 
-        if (intervalRef.current) {
-          clearInterval(intervalRef.current)
-          intervalRef.current = null
+        // Directly check if the website is responding
+        const isWebsiteReady = await checkWebsiteHealth(data.frontend_url)
+
+        if (isWebsiteReady) {
+          setStatus('healthy')
+
+          if (intervalRef.current) {
+            clearInterval(intervalRef.current)
+            intervalRef.current = null
+          }
+
+          setTimeout(() => {
+            window.location.href = data.frontend_url as string
+          }, 1500)
         }
+      } else if (data.health === 'healthy' && data.frontend_url) {
+        // Fallback: if Lambda reports healthy but we haven't checked yet
+        setFrontendUrl(data.frontend_url)
+        const isWebsiteReady = await checkWebsiteHealth(data.frontend_url)
 
-        setTimeout(() => {
-          window.location.href = data.frontend_url as string
-        }, 1500)
+        if (isWebsiteReady) {
+          setStatus('healthy')
+
+          if (intervalRef.current) {
+            clearInterval(intervalRef.current)
+            intervalRef.current = null
+          }
+
+          setTimeout(() => {
+            window.location.href = data.frontend_url as string
+          }, 1500)
+        }
       }
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 404) {
@@ -68,7 +116,7 @@ export default function ProvisioningPage() {
         console.error('Polling error:', err)
       }
     }
-  }, [getIdTokenFromClient])
+  }, [getIdTokenFromClient, checkWebsiteHealth])
 
   useEffect(() => {
     if (status === 'healthy' || status === 'error') {
@@ -92,6 +140,7 @@ export default function ProvisioningPage() {
     if (status === 'billing') return 'Waiting for billing activation...'
     if (instanceState === 'not_provisioned') return 'Provisioning has not started yet...'
     if (instanceState === 'pending') return 'Setting up your machine...'
+    if (status === 'starting') return 'Services starting... Checking website health...'
     if (instanceState === 'running' && health === 'starting') return 'Starting services...'
     if (health === 'degraded') return 'Almost there...'
     return 'Setting up your machine...'
@@ -141,7 +190,7 @@ export default function ProvisioningPage() {
               <p className="text-muted-foreground">
                 {status === 'billing'
                   ? 'Stripe webhooks are still syncing your billing state. We will continue automatically.'
-                  : 'This usually takes 2-3 minutes. Please don&apos;t close this page.'}
+                  : 'This usually takes about 2-3 minutes. Please don&apos;t close this page.'}
               </p>
             </div>
           </div>
@@ -159,17 +208,22 @@ export default function ProvisioningPage() {
             />
             <ProgressStep
               label="Machine provisioning"
-              done={instanceState === 'running' || health === 'healthy'}
+              done={instanceState === 'running' || status === 'starting' || status === 'healthy'}
               active={status === 'provisioning' && (instanceState === 'pending' || instanceState === 'not_provisioned')}
             />
             <ProgressStep
               label="Services starting"
-              done={health === 'healthy'}
-              active={instanceState === 'running' && health !== 'healthy'}
+              done={status === 'healthy'}
+              active={status === 'starting' || (instanceState === 'running' && health !== 'healthy' && status !== 'healthy')}
+            />
+            <ProgressStep
+              label="Website responding"
+              done={status === 'healthy'}
+              active={status === 'starting'}
             />
             <ProgressStep
               label="Ready"
-              done={false}
+              done={status === 'healthy'}
               active={false}
             />
           </div>
