@@ -2,7 +2,7 @@ import { AuthRedirect, HeaderCTAs, HeroCTA } from "@/components/auth-ctas"
 import { LogoCarousel } from "@/components/logo-carousel"
 import { UnderTheHood } from "@/components/under-the-hood"
 import { Footer } from "@/components/footer"
-import { Mic, Terminal, Footprints, Users, Headphones, HeartPulse, MessageSquare } from "lucide-react"
+import { LayoutDashboard, Smartphone, Wrench, FileCode, Mic, Terminal, Footprints, Users, Headphones, HeartPulse, MessageSquare } from "lucide-react"
 import Link from "next/link"
 
 export default function Home() {
@@ -74,7 +74,7 @@ export default function Home() {
             <div className="p-6 rounded-xl border border-border bg-card">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
-                  <Mic className="w-4 h-4 text-foreground" />
+                  <LayoutDashboard className="w-4 h-4 text-foreground" />
                 </div>
                 <h4 className="font-semibold text-sm">Internal Tool</h4>
               </div>
@@ -86,7 +86,7 @@ export default function Home() {
             <div className="p-6 rounded-xl border border-border bg-card">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
-                  <Mic className="w-4 h-4 text-foreground" />
+                  <Smartphone className="w-4 h-4 text-foreground" />
                 </div>
                 <h4 className="font-semibold text-sm">Side Project</h4>
               </div>
@@ -98,7 +98,7 @@ export default function Home() {
             <div className="p-6 rounded-xl border border-border bg-card">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
-                  <Mic className="w-4 h-4 text-foreground" />
+                  <Wrench className="w-4 h-4 text-foreground" />
                 </div>
                 <h4 className="font-semibold text-sm">Small Fix</h4>
               </div>
@@ -110,7 +110,7 @@ export default function Home() {
             <div className="p-6 rounded-xl border border-border bg-card">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
-                  <Mic className="w-4 h-4 text-foreground" />
+                  <FileCode className="w-4 h-4 text-foreground" />
                 </div>
                 <h4 className="font-semibold text-sm">Automation Script</h4>
               </div>
